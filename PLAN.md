@@ -1,0 +1,128 @@
+# Plan
+
+MVP of the Birthdays App: save birthdays, see upcoming ones, optional reminders, and an assistant the user can type or speak to, including from a one-tap home-screen button.
+
+## Stack
+
+- Postgres 17 in Docker (`docker compose`)
+- Backend: Python, uv, FastAPI, SQLAlchemy 2 + psycopg 3, Alembic migrations, pytest
+- Speech-to-text: faster-whisper running locally in the backend (audio never leaves the app)
+- Agent: OpenAI Python SDK pointed at OpenRouter, using tool calling. Every request sets `provider: {data_collection: "deny"}`
+- Frontend: React + Vite + React Router + TypeScript, unit tests with Vitest
+- Push: Web Push with VAPID keys (pywebpush) and a service worker
+- E2E: Playwright against the web app, with its own database
+- Phone access: Tailscale (private network with HTTPS); FastAPI serves the built frontend, so the API (under `/api`) and app share one address
+
+## Layout
+
+```
+app/            FastAPI backend (models, routes, agent, transcription, reminders, push)
+alembic/        migrations
+tests/          pytest suite (runs against a separate test database)
+frontend/       React app
+e2e/            Playwright tests, helpers/seed.ts
+docker-compose.yml
+pyproject.toml  uv project
+package.json    root scripts: test, test:e2e
+```
+
+## Data model
+
+`person`: id, name, birth_day, birth_month, birth_year (nullable, year often unknown), notes (nullable), reminder_enabled (bool), reminder_days_before (int, default 1), last_reminded_on (date, nullable), created_at.
+
+`push_subscription`: id, endpoint (unique), p256dh, auth, created_at.
+
+"Upcoming" is computed from day/month relative to today. Feb 29 birthdays fall on Feb 28 in non-leap years.
+
+## Decisions made
+
+- **Web app only:** works on Android and iPhone at no cost. Personal use, no commercialization.
+- **Runs on the laptop:** the app and reminders work only while it is on and awake. Late reminders are sent when it wakes.
+- **Access:** Tailscale plus a single passcode, sent with every API request.
+- **No WhatsApp in the MVP:** replaced by a home-screen button that opens the app in listening mode.
+- **Voice input:** the app records audio with the browser's MediaRecorder and uploads it; the backend transcribes it locally with faster-whisper and passes the text to the agent.
+- **Reminder delivery:** in-app banner plus web push. Push payloads are encrypted but pass through the browser vendor's push service (Apple, Google or Mozilla), so they contain only the reminder text.
+
+## Phase 1 - Scaffolding
+
+- [ ] `.gitignore` covers `.env`, `.venv`, `__pycache__`, `node_modules`, frontend build output, Playwright reports
+- [ ] `.env.example` lists every required variable (no values); `.env` is never committed
+- [ ] `docker-compose.yml` with a `db` service; `docker compose up -d db` starts Postgres with a health check
+- [ ] uv project with FastAPI, SQLAlchemy, psycopg, Alembic, openai, pytest, httpx
+- [ ] `GET /api/health` returns 200; `uv run uvicorn app.main:app --reload --port 8010` starts the API (port 8000 is used by another project)
+- [ ] pytest uses a separate `birthdays_test` database, rebuilt per test session; `uv run pytest` passes
+- [ ] React + Vite app in `frontend/`; `npm run dev` serves a placeholder page and proxies `/api` to the backend
+- [ ] Root `package.json` with `npm test` (frontend Vitest) and `npm run test:e2e` (Playwright); one smoke test of each passes
+- [ ] Minimal README with setup and run commands; HOW_IT_WORKS.md created
+
+## Phase 2 - Birthdays API and passcode
+
+All routes below are under `/api`.
+
+- [ ] Passcode read from `.env`; every route except `/api/health` returns 401 without it
+- [ ] Alembic migration creates `person`; `uv run alembic upgrade head` applies cleanly
+- [ ] `POST /people`, `GET /people`, `GET /people/{id}`, `PATCH /people/{id}`, `DELETE /people/{id}`
+- [ ] `GET /people/upcoming?days=30` returns people sorted by next birthday, with days until and age turning (when year known)
+- [ ] Invalid dates (e.g. Feb 30, month 13) rejected with 422
+- [ ] Tests cover CRUD, upcoming ordering across the year boundary (Dec to Jan), Feb 29 in leap and non-leap years, unknown year, invalid input, missing and wrong passcode
+- [ ] `uv run pytest` passes
+
+## Phase 3 - Frontend: manual flows
+
+- [ ] Passcode screen: asked once per device, then remembered; wrong passcode shows an error
+- [ ] Home screen: upcoming birthdays list (name, date, days until, age turning), empty state
+- [ ] All-people screen with search by name
+- [ ] Add and edit form: name, day, month, optional year, notes, reminder toggle and days before; validation messages
+- [ ] Delete with confirmation
+- [ ] Clean, consistent visual design (spacing, typography, colours) that works on mobile and desktop widths
+- [ ] Interactive elements have accessible labels or `data-testid`s
+- [ ] `e2e/helpers/seed.ts` resets and seeds the database through the API
+- [ ] Playwright: passcode, add, edit, delete, search, upcoming order, validation error
+- [ ] `npm test`, `npm run test:e2e`, `uv run pytest` pass
+
+## Phase 4 - Assistant agent
+
+- [ ] Agent tools: `add_person`, `update_person`, `find_people` (by name), `list_upcoming`, `delete_person`. The LLM chooses which to call; the backend executes them against the DB
+- [ ] `POST /chat` takes a message plus short conversation history and returns the reply
+- [ ] Ambiguity handled by the model asking a follow-up question (e.g. two people named Ana)
+- [ ] The assistant asks for confirmation before deleting anyone
+- [ ] OpenRouter API key and model name read from `.env`; `data_collection: "deny"` on every request (asserted in a test)
+- [ ] Tests stub the LLM at the HTTP boundary: a scripted tool call results in the correct DB change or query result; the real tools are exercised
+- [ ] One optional live test against OpenRouter, run only when explicitly requested
+- [ ] `POST /chat/voice` accepts an audio upload, transcribes it locally with faster-whisper, and runs it through the agent
+- [ ] Transcription tested with a short committed audio fixture
+- [ ] Chat screen in the app with text input and a record button
+- [ ] Playwright: chat adds a birthday that then appears in the upcoming list (LLM stubbed in e2e mode)
+- [ ] All suites pass
+
+## Phase 5 - Reminders and web push
+
+- [ ] Scheduled job (APScheduler, inside the API process) runs hourly and finds people whose reminder is due, catching up if the laptop was asleep (until the birthday itself)
+- [ ] `last_reminded_on` ensures each reminder is sent once per birthday
+- [ ] `GET /reminders/today` returns due reminders; the home screen shows them as a banner
+- [ ] VAPID keys read from `.env`; generation command documented in README
+- [ ] Web app manifest and service worker; a "Turn on notifications" button asks permission and saves the subscription
+- [ ] `POST /push/subscriptions` and `DELETE /push/subscriptions` add and remove a subscription
+- [ ] The job sends each due reminder to every subscription; subscriptions the push service reports as gone (404/410) are removed
+- [ ] Tests with a fixed "today": due, not due, disabled, days_before = 0, year boundary, no duplicates, late catch-up
+- [ ] Push tests (push service stubbed at the HTTP boundary): reminder sent, gone subscription removed
+- [ ] Playwright: a seeded due reminder shows on the home screen; turning notifications on saves a subscription
+- [ ] All suites pass
+
+## Phase 6 - Home-screen listening button
+
+- [ ] `/listen` page starts recording on open; if the browser requires a tap, a large mic button starts it
+- [ ] Recording stops on tap, goes to `POST /chat/voice`, and the transcript and reply are shown
+- [ ] Microphone permission denied shows a clear message with a link to the text chat
+- [ ] Manifest lets the app be installed to the home screen, with a "Talk to assistant" icon or shortcut opening `/listen`
+- [ ] Playwright with a fake microphone: open `/listen`, record, see the reply; permission denied
+- [ ] FastAPI serves the built frontend; Tailscale setup steps in README
+- [ ] Manual check on a real phone over Tailscale: one-tap listening and a received push notification, documented in HOW_IT_WORKS.md
+- [ ] All suites pass
+
+## Phase 7 - Integration and hand-off
+
+- [ ] Full Playwright run across all flows against a fresh database; defects fixed with a failing test first
+- [ ] `uv run pytest`, `npm test`, `npm run test:e2e` all pass
+- [ ] README and HOW_IT_WORKS.md describe the current system
+- [ ] Database, API and frontend running locally and ready to use
