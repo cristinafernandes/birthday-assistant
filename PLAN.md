@@ -45,15 +45,15 @@ package.json    root scripts: test, test:e2e
 
 ## Phase 1 - Scaffolding
 
-- [ ] `.gitignore` covers `.env`, `.venv`, `__pycache__`, `node_modules`, frontend build output, Playwright reports
-- [ ] `.env.example` lists every required variable (no values); `.env` is never committed
-- [ ] `docker-compose.yml` with a `db` service; `docker compose up -d db` starts Postgres with a health check
-- [ ] uv project with FastAPI, SQLAlchemy, psycopg, Alembic, openai, pytest, httpx
-- [ ] `GET /api/health` returns 200; `uv run uvicorn app.main:app --reload --port 8010` starts the API (port 8000 is used by another project)
-- [ ] pytest uses a separate `birthdays_test` database, rebuilt per test session; `uv run pytest` passes
-- [ ] React + Vite app in `frontend/`; `npm run dev` serves a placeholder page and proxies `/api` to the backend
-- [ ] Root `package.json` with `npm test` (frontend Vitest) and `npm run test:e2e` (Playwright); one smoke test of each passes
-- [ ] Minimal README with setup and run commands; HOW_IT_WORKS.md created
+- [x] `.gitignore` covers `.env`, `.venv`, `__pycache__`, `node_modules`, frontend build output, Playwright reports
+- [x] `.env.example` lists every required variable (no values); `.env` is never committed
+- [x] `docker-compose.yml` with a `db` service; `docker compose up -d db` starts Postgres with a health check
+- [x] uv project with FastAPI, SQLAlchemy, psycopg, Alembic, openai, pytest, httpx
+- [x] `GET /api/health` returns 200; `uv run uvicorn app.main:app --reload --port 8010` starts the API (port 8000 is used by another project)
+- [x] pytest uses a separate `birthdays_test` database, rebuilt per test session; `uv run pytest` passes
+- [x] React + Vite app in `frontend/`; `npm run dev` serves a placeholder page and proxies `/api` to the backend
+- [x] Root `package.json` with `npm test` (frontend Vitest) and `npm run test:e2e` (Playwright); one smoke test of each passes
+- [x] Minimal README with setup and run commands; HOW_IT_WORKS.md created
 
 ## Phase 2 - Birthdays API and passcode
 

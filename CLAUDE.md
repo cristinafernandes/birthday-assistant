@@ -38,7 +38,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Test commands:
   - Backend, all: `uv run pytest`
   - Backend, one test: `uv run pytest tests/test_x.py::test_name`
-  - Frontend, all: `npm test`; one file: `npm test -- path/to/file`
+  - Frontend, all: `npm test`; one file: `npm test -- src/App.test.tsx` (path relative to `frontend/`)
   - E2E, all: `npm run test:e2e`; one file: `npx playwright test e2e/foo.spec.ts`
 
 ### End-to-end tests 
