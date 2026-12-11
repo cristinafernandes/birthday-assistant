@@ -59,13 +59,13 @@ package.json    root scripts: test, test:e2e
 
 All routes below are under `/api`.
 
-- [ ] Passcode read from `.env`; every route except `/api/health` returns 401 without it
-- [ ] Alembic migration creates `person`; `uv run alembic upgrade head` applies cleanly
-- [ ] `POST /people`, `GET /people`, `GET /people/{id}`, `PATCH /people/{id}`, `DELETE /people/{id}`
-- [ ] `GET /people/upcoming?days=30` returns people sorted by next birthday, with days until and age turning (when year known)
-- [ ] Invalid dates (e.g. Feb 30, month 13) rejected with 422
-- [ ] Tests cover CRUD, upcoming ordering across the year boundary (Dec to Jan), Feb 29 in leap and non-leap years, unknown year, invalid input, missing and wrong passcode
-- [ ] `uv run pytest` passes
+- [x] Passcode read from `.env`; every route except `/api/health` returns 401 without it
+- [x] Alembic migration creates `person`; `uv run alembic upgrade head` applies cleanly
+- [x] `POST /people`, `GET /people`, `GET /people/{id}`, `PATCH /people/{id}`, `DELETE /people/{id}`
+- [x] `GET /people/upcoming?days=30` returns people sorted by next birthday, with days until and age turning (when year known)
+- [x] Invalid dates (e.g. Feb 30, month 13) rejected with 422
+- [x] Tests cover CRUD, upcoming ordering across the year boundary (Dec to Jan), Feb 29 in leap and non-leap years, unknown year, invalid input, missing and wrong passcode
+- [x] `uv run pytest` passes
 
 ## Phase 3 - Frontend: manual flows
 

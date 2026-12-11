@@ -14,7 +14,7 @@ export default defineConfig({
     {
       command: 'uv run alembic upgrade head && uv run uvicorn app.main:app --port 8011',
       url: `${API_URL}/api/health`,
-      env: { DATABASE_URL },
+      env: { DATABASE_URL, APP_PASSCODE: 'e2e-passcode' },
     },
     {
       command: 'npm run dev -w frontend -- --port 5174',

@@ -7,7 +7,7 @@ Saves birthdays, reminds you of upcoming ones, and answers questions about them.
 Requires Docker, uv and Node.
 
 ```
-cp .env.example .env    # then fill it in (nothing needed until phase 2)
+cp .env.example .env    # then set APP_PASSCODE
 uv sync
 npm install
 npx playwright install chromium

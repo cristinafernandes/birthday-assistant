@@ -1,21 +1,23 @@
-from typing import Annotated
-
 from fastapi import APIRouter, Depends, FastAPI
 from sqlalchemy import text
-from sqlalchemy.orm import Session
 
-from app.db import get_session
+from app import people
+from app.auth import require_passcode
+from app.db import DbSession
 
 app = FastAPI(title="Birthdays")
-api = APIRouter(prefix="/api")
 
-DbSession = Annotated[Session, Depends(get_session)]
+public = APIRouter(prefix="/api")
+private = APIRouter(prefix="/api", dependencies=[Depends(require_passcode)])
 
 
-@api.get("/health")
+@public.get("/health")
 def health(session: DbSession) -> dict[str, str]:
     session.execute(text("SELECT 1"))
     return {"status": "ok"}
 
 
-app.include_router(api)
+private.include_router(people.router)
+
+app.include_router(public)
+app.include_router(private)
