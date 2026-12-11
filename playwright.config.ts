@@ -17,7 +17,8 @@ export default defineConfig({
       env: { DATABASE_URL, APP_PASSCODE: 'e2e-passcode' },
     },
     {
-      command: 'npm run dev -w frontend -- --port 5174',
+      // The built app, because Vite allows only one dev server per project.
+      command: 'npm run build && npm run preview -w frontend -- --port 5174',
       url: WEB_URL,
       env: { API_URL },
     },

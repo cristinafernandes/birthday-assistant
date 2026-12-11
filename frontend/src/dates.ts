@@ -1,0 +1,25 @@
+const LOCALE = 'en-GB'
+
+export const MONTHS = Array.from({ length: 12 }, (_, month) =>
+  new Date(2000, month, 1).toLocaleDateString(LOCALE, { month: 'long' }),
+)
+
+export function countdown(days: number): string {
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Tomorrow'
+  return `In ${days} days`
+}
+
+/** "2026-05-12" -> "Tuesday 12 May" */
+export function longDate(isoDate: string): string {
+  return new Date(`${isoDate}T00:00`).toLocaleDateString(LOCALE, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+}
+
+export function dateExists(day: number, month: number, year: number): boolean {
+  const date = new Date(year, month - 1, day)
+  return date.getMonth() === month - 1 && date.getDate() === day
+}

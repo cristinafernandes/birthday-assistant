@@ -28,7 +28,9 @@ package.json    root scripts: test, test:e2e
 
 ## Data model
 
-`person`: id, name, birth_day, birth_month, birth_year (nullable, year often unknown), notes (nullable), reminder_enabled (bool), reminder_days_before (int, default 1), last_reminded_on (date, nullable), created_at.
+`person`: id, name, birth_day, birth_month, birth_year (nullable, year often unknown), notes (nullable), label_id, reminder_enabled (bool), reminder_days_before (int, default 1), last_reminded_on (date, nullable), created_at.
+
+`label`: id, name (unique), colour (from the app's palette).
 
 `push_subscription`: id, endpoint (unique), p256dh, auth, created_at.
 
@@ -69,18 +71,36 @@ All routes below are under `/api`.
 
 ## Phase 3 - Frontend: manual flows
 
-- [ ] Passcode screen: asked once per device, then remembered; wrong passcode shows an error
-- [ ] Home screen: upcoming birthdays list (name, date, days until, age turning), empty state
-- [ ] All-people screen with search by name
-- [ ] Add and edit form: name, day, month, optional year, notes, reminder toggle and days before; validation messages
-- [ ] Delete with confirmation
-- [ ] Clean, consistent visual design (spacing, typography, colours) that works on mobile and desktop widths
-- [ ] Interactive elements have accessible labels or `data-testid`s
-- [ ] `e2e/helpers/seed.ts` resets and seeds the database through the API
-- [ ] Playwright: passcode, add, edit, delete, search, upcoming order, validation error
-- [ ] `npm test`, `npm run test:e2e`, `uv run pytest` pass
+- [x] Passcode screen: asked once per device, then remembered; wrong passcode shows an error
+- [x] Home screen: upcoming birthdays list (name, date, days until, age turning), empty state
+- [x] All-people screen with search by name
+- [x] Add and edit form: name, day, month, optional year, notes, reminder toggle and days before; validation messages
+- [x] Delete with confirmation
+- [x] Clean, consistent visual design (spacing, typography, colours) that works on mobile and desktop widths
+- [x] Interactive elements have accessible labels or `data-testid`s
+- [x] `e2e/helpers/seed.ts` resets and seeds the database through the API
+- [x] Playwright: passcode, add, edit, delete, search, upcoming order, validation error
+- [x] `npm test`, `npm run test:e2e`, `uv run pytest` pass
 
-## Phase 4 - Assistant agent
+## Phase 4 - Labels and calendar
+
+Default labels: Family, Close friends, Friends, Work colleagues, School and university, Neighbours, Other. One per person; existing people become Other. The user can create and remove labels and choose their colours from a palette the app provides. Removing a label moves its people to Other, which cannot be removed.
+
+- [ ] `label` table and `person.label_id` added with a migration that creates the default labels
+- [ ] `GET`, `POST /api/labels` and `PATCH`, `DELETE /api/labels/{id}`; duplicate names and colours outside the palette are rejected
+- [ ] Person API accepts and returns the label and rejects unknown ones
+- [ ] Manage labels screen: create, change colour, and remove with confirmation that says how many people move to Other
+- [ ] Label picker on the add and edit form; each label has its own colour, shown next to people in the lists
+- [ ] Calendar screen: one month at a time, with previous, next and today; linked from the navigation
+- [ ] Days with birthdays are filled with their label's colour; other days stay plain; today is marked
+- [ ] A day shared by several labels is split between their colours
+- [ ] Tapping a day lists its people; a legend explains the colours, so colour is never the only cue
+- [ ] Palette colours are easy to tell apart and readable in light and dark mode
+- [ ] Feb 29 birthdays show on Feb 28 in non-leap years
+- [ ] Tests: label API, including removing a label in use and protecting Other; calendar month layout, shared days, leap years, year boundary. Playwright: create, recolour and remove a label; choose a label, see its colour on the right day, change month, open a day
+- [ ] All suites pass
+
+## Phase 5 - Assistant agent
 
 - [ ] Agent tools: `add_person`, `update_person`, `find_people` (by name), `list_upcoming`, `delete_person`. The LLM chooses which to call; the backend executes them against the DB
 - [ ] `POST /chat` takes a message plus short conversation history and returns the reply
@@ -95,7 +115,7 @@ All routes below are under `/api`.
 - [ ] Playwright: chat adds a birthday that then appears in the upcoming list (LLM stubbed in e2e mode)
 - [ ] All suites pass
 
-## Phase 5 - Reminders and web push
+## Phase 6 - Reminders and web push
 
 - [ ] Scheduled job (APScheduler, inside the API process) runs hourly and finds people whose reminder is due, catching up if the laptop was asleep (until the birthday itself)
 - [ ] `last_reminded_on` ensures each reminder is sent once per birthday
@@ -109,7 +129,7 @@ All routes below are under `/api`.
 - [ ] Playwright: a seeded due reminder shows on the home screen; turning notifications on saves a subscription
 - [ ] All suites pass
 
-## Phase 6 - Home-screen listening button
+## Phase 7 - Home-screen listening button
 
 - [ ] `/listen` page starts recording on open; if the browser requires a tap, a large mic button starts it
 - [ ] Recording stops on tap, goes to `POST /chat/voice`, and the transcript and reply are shown
@@ -120,7 +140,7 @@ All routes below are under `/api`.
 - [ ] Manual check on a real phone over Tailscale: one-tap listening and a received push notification, documented in HOW_IT_WORKS.md
 - [ ] All suites pass
 
-## Phase 7 - Integration and hand-off
+## Phase 8 - Integration and hand-off
 
 - [ ] Full Playwright run across all flows against a fresh database; defects fixed with a failing test first
 - [ ] `uv run pytest`, `npm test`, `npm run test:e2e` all pass
