@@ -6,15 +6,15 @@ const headers = { Authorization: `Bearer ${PASSCODE}` }
 
 // The labels a new database starts with, apart from Other, which cannot be removed.
 const DEFAULT_LABELS = {
-  Family: '#e8635a',
-  'Close friends': '#f8e06a',
-  Friends: '#86d672',
-  'Work colleagues': '#5b84f0',
-  'School and university': '#c9a5fa',
-  Neighbours: '#2fa898',
+  Family: '#de8468',
+  'Close friends': '#ecc86e',
+  Friends: '#93be86',
+  'Work colleagues': '#7896d2',
+  'School and university': '#d2b8ea',
+  Neighbours: '#5eab9d',
 }
 
-const DEFAULT_COLOURS = ['#e8635a', '#f9a64a', '#f8e06a', '#86d672', '#2fa898', '#8fd8f7', '#5b84f0', '#c9a5fa', '#ff86c8', '#b9c1be']
+const DEFAULT_COLOURS = ['#de8468', '#b98aa9', '#ecc86e', '#93be86', '#5eab9d', '#a9d3e6', '#7896d2', '#d2b8ea', '#f0b3c2', '#d9cbbd']
 
 interface SeedPerson {
   name: string
@@ -39,7 +39,7 @@ export async function seed(page: Page, people: SeedPerson[] = []) {
 
   const labelIds: Record<string, number> = {}
   for (const { id, name } of await (await page.request.get('/api/labels', { headers })).json()) {
-    if (name === 'Other') await page.request.patch(`/api/labels/${id}`, { headers, data: { color: '#b9c1be' } })
+    if (name === 'Other') await page.request.patch(`/api/labels/${id}`, { headers, data: { color: '#d9cbbd' } })
     else await page.request.delete(`/api/labels/${id}`, { headers })
   }
   for (const [name, color] of Object.entries(DEFAULT_LABELS)) {

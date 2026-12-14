@@ -11,7 +11,7 @@ test('a new label can be given to a person', async ({ page }) => {
   await page.getByRole('link', { name: 'Manage labels' }).click()
 
   await page.getByLabel('Label name').fill('Book club')
-  await page.getByRole('group', { name: 'Colour', exact: true }).getByRole('radio', { name: 'pink' }).check()
+  await page.getByRole('group', { name: 'Colour', exact: true }).getByRole('radio', { name: 'rose' }).check()
   await page.getByRole('button', { name: 'Create label' }).click()
   await expect(page.getByRole('button', { name: /Book club.*0 people/ })).toBeVisible()
 
@@ -33,7 +33,7 @@ test('a duplicate, unnamed or colourless label is refused', async ({ page }) => 
   await page.getByLabel('Label name').fill('family')
   await create.click()
   await expect(page.getByRole('alert')).toHaveText('Choose a colour.')
-  await page.getByRole('radio', { name: 'pink' }).check()
+  await page.getByRole('radio', { name: 'rose' }).check()
   await create.click()
   await expect(page.getByRole('alert')).toHaveText('You already have a label with that name.')
 })
@@ -44,7 +44,7 @@ test("changing a label's colour is remembered", async ({ page }) => {
   const colours = page.getByRole('group', { name: 'Colour for Family' })
 
   await page.getByRole('button', { name: /Family/ }).click()
-  await expect(colours.getByRole('radio', { name: 'red' })).toBeChecked()
+  await expect(colours.getByRole('radio', { name: 'terracotta' })).toBeChecked()
   await colours.getByRole('radio', { name: 'sky' }).click()
   await expect(colours.getByRole('radio', { name: 'sky' })).toBeChecked()
 
@@ -154,23 +154,23 @@ test('only colours no other label uses are offered', async ({ page }) => {
   await page.goto('/labels')
   const newLabel = page.getByRole('group', { name: 'Colour', exact: true })
 
-  // The defaults use red, yellow, green, blue, violet, teal and grey.
+  // The defaults use terracotta, honey, sage, dusty blue, lavender, eucalyptus and taupe.
   const offered = newLabel.getByRole('radio')
   await expect(offered).toHaveCount(3)
-  await expect(newLabel.getByRole('radio', { name: 'orange' })).toBeVisible()
-  await expect(newLabel.getByRole('radio', { name: 'red' })).toHaveCount(0)
+  await expect(newLabel.getByRole('radio', { name: 'mauve' })).toBeVisible()
+  await expect(newLabel.getByRole('radio', { name: 'terracotta' })).toHaveCount(0)
 
   // A label is offered its own colour too.
   await page.getByRole('button', { name: /Family/ }).click()
   const family = page.getByRole('group', { name: 'Colour for Family' })
   await expect(family.getByRole('radio')).toHaveCount(4)
-  await expect(family.getByRole('radio', { name: 'red' })).toBeChecked()
+  await expect(family.getByRole('radio', { name: 'terracotta' })).toBeChecked()
 
   // Taking a colour removes it from the others; freeing it gives it back.
-  await family.getByRole('radio', { name: 'orange' }).click()
-  await expect(family.getByRole('radio', { name: 'orange' })).toBeChecked()
-  await expect(newLabel.getByRole('radio', { name: 'orange' })).toHaveCount(0)
-  await expect(newLabel.getByRole('radio', { name: 'red' })).toBeVisible()
+  await family.getByRole('radio', { name: 'mauve' }).click()
+  await expect(family.getByRole('radio', { name: 'mauve' })).toBeChecked()
+  await expect(newLabel.getByRole('radio', { name: 'mauve' })).toHaveCount(0)
+  await expect(newLabel.getByRole('radio', { name: 'terracotta' })).toBeVisible()
 })
 
 test('colours can be added one after another and are saved', async ({ page }) => {
@@ -203,12 +203,12 @@ test('a colour can be removed with its x', async ({ page }) => {
   await page.goto('/labels')
   const newLabel = page.getByRole('group', { name: 'Colour', exact: true })
 
-  await newLabel.getByRole('button', { name: 'Remove orange from your colours' }).click()
-  await expect(newLabel.getByRole('radio', { name: 'orange' })).toHaveCount(0)
+  await newLabel.getByRole('button', { name: 'Remove mauve from your colours' }).click()
+  await expect(newLabel.getByRole('radio', { name: 'mauve' })).toHaveCount(0)
 
   await page.reload()
   await expect(newLabel.getByRole('radio', { name: 'sky' })).toBeVisible()
-  await expect(newLabel.getByRole('radio', { name: 'orange' })).toHaveCount(0)
+  await expect(newLabel.getByRole('radio', { name: 'mauve' })).toHaveCount(0)
 })
 
 test('a label keeps a colour that is removed from the list', async ({ page }) => {
@@ -217,10 +217,10 @@ test('a label keeps a colour that is removed from the list', async ({ page }) =>
   await page.getByRole('button', { name: /Family/ }).click()
   const family = page.getByRole('group', { name: 'Colour for Family' })
 
-  await family.getByRole('button', { name: 'Remove red from your colours' }).click()
+  await family.getByRole('button', { name: 'Remove terracotta from your colours' }).click()
 
-  await expect(family.getByRole('radio', { name: 'red' })).toBeChecked()
-  await expect(family.getByRole('button', { name: 'Remove red from your colours' })).toHaveCount(0)
+  await expect(family.getByRole('radio', { name: 'terracotta' })).toBeChecked()
+  await expect(family.getByRole('button', { name: 'Remove terracotta from your colours' })).toHaveCount(0)
 })
 
 test('a colour already in the list cannot be added again', async ({ page }) => {
@@ -229,7 +229,7 @@ test('a colour already in the list cannot be added again', async ({ page }) => {
   const newLabel = page.getByRole('group', { name: 'Colour', exact: true })
 
   await newLabel.getByRole('button', { name: 'Add a colour' }).click()
-  await newLabel.getByLabel('Colour code').fill('#f9a64a')
+  await newLabel.getByLabel('Colour code').fill('#b98aa9')
   await newLabel.getByRole('button', { name: 'Add colour' }).click()
 
   await expect(page.getByRole('alert')).toHaveText('That colour is already in your colours.')

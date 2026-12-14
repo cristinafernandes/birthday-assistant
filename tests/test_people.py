@@ -15,7 +15,7 @@ def test_create_and_read_a_person(client, label_id):
         "id": person["id"],
         "notes": "Loves pottery",
         "label_id": label_id("Other"),
-        "label": {"id": label_id("Other"), "name": "Other", "color": "#b9c1be"},
+        "label": {"id": label_id("Other"), "name": "Other", "color": "#d9cbbd"},
         "reminder_enabled": True,
         "reminder_days_before": 1,
     }

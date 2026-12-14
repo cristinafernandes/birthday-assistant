@@ -1,8 +1,8 @@
 import pytest
 
 DEFAULTS = [
-    "#e8635a", "#f9a64a", "#f8e06a", "#86d672", "#2fa898",
-    "#8fd8f7", "#5b84f0", "#c9a5fa", "#ff86c8", "#b9c1be",
+    "#de8468", "#b98aa9", "#ecc86e", "#93be86", "#5eab9d",
+    "#a9d3e6", "#7896d2", "#d2b8ea", "#f0b3c2", "#d9cbbd",
 ]
 
 
@@ -21,7 +21,7 @@ def test_add_as_many_colours_as_wanted(client):
     assert colors(client) == [*DEFAULTS, "#1a237e", "#7b1fa2", "#004d40"]
 
 
-@pytest.mark.parametrize("hex_code", ["#e8635a", "#E8635A"])
+@pytest.mark.parametrize("hex_code", ["#de8468", "#DE8468"])
 def test_a_colour_cannot_be_added_twice(client, hex_code):
     response = client.post("/api/colors", json={"hex": hex_code})
 
@@ -39,7 +39,7 @@ def test_remove_a_colour(client):
     orange = client.get("/api/colors").json()[1]
 
     assert client.delete(f"/api/colors/{orange['id']}").status_code == 204
-    assert "#f9a64a" not in colors(client)
+    assert "#b98aa9" not in colors(client)
     assert client.delete(f"/api/colors/{orange['id']}").status_code == 404
 
 
@@ -49,4 +49,26 @@ def test_a_label_keeps_a_colour_that_is_removed(client, label_id):
     client.delete(f"/api/colors/{red['id']}")
 
     family = next(label for label in client.get("/api/labels").json() if label["name"] == "Family")
-    assert family["color"] == "#e8635a"
+    assert family["color"] == "#de8468"
+
+
+def test_old_suggested_colours_become_the_softer_ones_and_added_colours_stay(client):
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import text
+
+    from app.db import engine
+
+    config = Config("alembic.ini")
+    engine.dispose()
+    command.downgrade(config, "d8e2b6c4a913")
+    try:
+        with engine.begin() as connection:
+            assert connection.scalar(text("SELECT color FROM label WHERE name = 'Family'")) == "#e8635a"
+            connection.execute(text("INSERT INTO color (hex) VALUES ('#123456')"))
+    finally:
+        command.upgrade(config, "head")
+
+    family = next(label for label in client.get("/api/labels").json() if label["name"] == "Family")
+    assert family["color"] == "#de8468"
+    assert colors(client) == [*DEFAULTS, "#123456"]

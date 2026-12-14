@@ -19,7 +19,7 @@ test('a chosen label colours the right day of the calendar', async ({ page }) =>
 
   await page.getByRole('link', { name: 'Calendar' }).click()
   const day = page.getByRole('button', { name: '20 May: Ana' })
-  await expect(day).toHaveCSS('background-image', /rgb\(232, 99, 90\)/) // Family is red
+  await expect(day).toHaveCSS('background-image', /rgb\(222, 132, 104\)/) // Family is terracotta
 
   await day.click()
   await page.getByRole('list', { name: 'Birthdays on this day' }).getByRole('link', { name: /Ana.*turns 36/ }).click()
@@ -34,7 +34,7 @@ test('different labels on one day share it', async ({ page }) => {
   await page.goto('/calendar')
   const day = page.getByRole('button', { name: '20 May: Ana, Rui' })
 
-  await expect(day).toHaveCSS('background-image', /rgb\(232, 99, 90\).*rgb\(91, 132, 240\)/)
+  await expect(day).toHaveCSS('background-image', /rgb\(222, 132, 104\).*rgb\(120, 150, 210\)/)
   await day.click()
   await expect(page.getByRole('list', { name: 'Birthdays on this day' }).getByRole('listitem')).toHaveCount(2)
 })

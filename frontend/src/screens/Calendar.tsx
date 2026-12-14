@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Person } from '../api'
+import { Avatar } from '../Avatar'
 import { MONTHS, WEEKDAYS } from '../dates'
 import { LabelTag, textOn } from '../labels'
 import { LoadFailed } from '../LoadFailed'
@@ -120,6 +121,7 @@ export function Calendar() {
             {selected.map((person) => (
               <li key={person.id}>
                 <Link className="row" to={`/people/${person.id}`}>
+                  <Avatar person={person} />
                   <span className="row-main">
                     <span className="row-name">{person.name}</span>
                     <span className="muted">

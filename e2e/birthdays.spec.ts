@@ -18,7 +18,9 @@ test('add the first birthday', async ({ page }) => {
   await page.getByLabel('Days before (0 is on the day)').fill('3')
   await page.getByRole('button', { name: 'Save' }).click()
 
-  await page.getByRole('list', { name: 'Next birthday' }).getByRole('link', { name: /Ana.*12 May/ }).click()
+  const next = page.getByRole('region', { name: 'Next birthday' })
+  await expect(next).toContainText('12 May')
+  await next.getByRole('link', { name: /^Ana/ }).click()
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Ana')
   await expect(page.getByLabel('Day', { exact: true })).toHaveValue('12')
   await expect(page.getByLabel('Month')).toHaveValue('05')
@@ -35,14 +37,34 @@ test('upcoming birthdays are shown soonest first', async ({ page }) => {
   ])
   await page.goto('/')
 
-  const next = page.getByRole('list', { name: 'Next birthday' }).getByRole('listitem')
-  await expect(next).toHaveCount(1)
-  await expect(next).toContainText(/Today.*Ana/)
+  const next = page.getByRole('region', { name: 'Next birthday' })
+  await expect(next).toContainText('Today')
+  await expect(next.getByRole('link')).toHaveCount(1)
+  await expect(next.getByRole('link')).toContainText('Ana')
 
-  const later = page.getByRole('list', { name: 'Later birthdays' }).getByRole('listitem')
+  const later = page.getByRole('list', { name: 'Later birthdays' }).getByTestId('date-group')
   await expect(later).toHaveCount(2)
-  await expect(later.nth(0)).toContainText(/Bruno.*Tomorrow/)
-  await expect(later.nth(1)).toContainText(/Carla.*In 40 days/)
+  await expect(later.nth(0)).toContainText(/Tomorrow.*Bruno/)
+  await expect(later.nth(1)).toContainText(/In 40 days.*Carla/)
+})
+
+test('later birthdays on the same day are grouped under one date', async ({ page }) => {
+  await seed(page, [
+    { name: 'Ana', ...birthdayIn(0) },
+    { name: 'Bruno', ...birthdayIn(5) },
+    { name: 'Carla', ...birthdayIn(5) },
+    { name: 'Duarte', ...birthdayIn(9) },
+  ])
+  await page.goto('/')
+
+  const later = page.getByRole('list', { name: 'Later birthdays' })
+  const groups = later.getByTestId('date-group')
+  await expect(groups).toHaveCount(2)
+  await expect(groups.nth(0).getByRole('heading')).toBeVisible()
+  await expect(groups.nth(0)).toContainText('In 5 days')
+  await expect(groups.nth(0).getByRole('link')).toHaveText([/^B.*Bruno/, /^C.*Carla/])
+  await expect(groups.nth(1)).toContainText('In 9 days')
+  await expect(groups.nth(1).getByRole('link')).toHaveCount(1)
 })
 
 test('people who share the next birthday are highlighted together', async ({ page }) => {
@@ -52,7 +74,10 @@ test('people who share the next birthday are highlighted together', async ({ pag
   ])
   await page.goto('/')
 
-  await expect(page.getByRole('list', { name: 'Next birthday' }).getByRole('listitem')).toHaveCount(2)
+  const next = page.getByRole('region', { name: 'Next birthday' })
+  await expect(next).toContainText('2 days')
+  await expect(next.getByRole('link')).toHaveCount(2)
+  await expect(page.getByRole('list', { name: 'Later birthdays' })).toBeHidden()
 })
 
 test('edit a birthday', async ({ page }) => {

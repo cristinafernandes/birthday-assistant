@@ -12,27 +12,27 @@ def labels(client):
 
 def test_default_labels_with_other_last(client):
     assert labels(client) == [
-        ("Family", "#e8635a"),
-        ("Close friends", "#f8e06a"),
-        ("Friends", "#86d672"),
-        ("Work colleagues", "#5b84f0"),
-        ("School and university", "#c9a5fa"),
-        ("Neighbours", "#2fa898"),
-        ("Other", "#b9c1be"),
+        ("Family", "#de8468"),
+        ("Close friends", "#ecc86e"),
+        ("Friends", "#93be86"),
+        ("Work colleagues", "#7896d2"),
+        ("School and university", "#d2b8ea"),
+        ("Neighbours", "#5eab9d"),
+        ("Other", "#d9cbbd"),
     ]
 
 
 def test_create_a_label(client):
-    response = client.post("/api/labels", json={"name": " Book club ", "color": "#f9a64a"})
+    response = client.post("/api/labels", json={"name": " Book club ", "color": "#b98aa9"})
 
     assert response.status_code == 201
     assert response.json()["name"] == "Book club"
-    assert labels(client)[-2:] == [("Book club", "#f9a64a"), ("Other", "#b9c1be")]
+    assert labels(client)[-2:] == [("Book club", "#b98aa9"), ("Other", "#d9cbbd")]
 
 
 @pytest.mark.parametrize("name", ["Family", "family", " FAMILY "])
 def test_duplicate_names_are_rejected(client, name):
-    response = client.post("/api/labels", json={"name": name, "color": "#f9a64a"})
+    response = client.post("/api/labels", json={"name": name, "color": "#b98aa9"})
 
     assert response.status_code == 409
     assert response.json()["detail"] == "You already have a label with that name."
@@ -41,21 +41,21 @@ def test_duplicate_names_are_rejected(client, name):
 
 @pytest.mark.parametrize("change", [{"name": " "}, {"name": "x" * 31}, {"color": "red"}, {"color": "#ff00"}, {"color": "ff0000"}, {"color": None}])
 def test_invalid_labels_are_rejected(client, change):
-    body = {"name": "Book club", "color": "#f9a64a", **change}
+    body = {"name": "Book club", "color": "#b98aa9", **change}
 
     assert client.post("/api/labels", json=body).status_code == 422
 
 
 def test_change_a_colour(client, label_id):
-    response = client.patch(f"/api/labels/{label_id('Family')}", json={"color": "#ff86c8"})
+    response = client.patch(f"/api/labels/{label_id('Family')}", json={"color": "#f0b3c2"})
 
     assert response.status_code == 200
-    assert ("Family", "#ff86c8") in labels(client)
+    assert ("Family", "#f0b3c2") in labels(client)
 
 
 def test_an_invalid_colour_is_rejected(client, label_id):
     assert client.patch(f"/api/labels/{label_id('Family')}", json={"color": "beige"}).status_code == 422
-    assert ("Family", "#e8635a") in labels(client)
+    assert ("Family", "#de8468") in labels(client)
 
 
 def test_renaming_a_label_keeps_its_colour_and_people(client, add_person, label_id):
@@ -64,7 +64,7 @@ def test_renaming_a_label_keeps_its_colour_and_people(client, add_person, label_
     response = client.patch(f"/api/labels/{label_id('Family')}", json={"name": " Relatives "})
 
     assert response.status_code == 200
-    assert ("Relatives", "#e8635a") in labels(client)
+    assert ("Relatives", "#de8468") in labels(client)
     assert "Family" not in dict(labels(client))
     assert client.get(f"/api/people/{ana['id']}").json()["label"]["name"] == "Relatives"
 
@@ -72,7 +72,7 @@ def test_renaming_a_label_keeps_its_colour_and_people(client, add_person, label_
 @pytest.mark.parametrize("name", ["Friends", "friends", " FRIENDS "])
 def test_a_label_cannot_take_the_name_of_another(client, label_id, name):
     assert client.patch(f"/api/labels/{label_id('Family')}", json={"name": name}).status_code == 409
-    assert ("Family", "#e8635a") in labels(client)
+    assert ("Family", "#de8468") in labels(client)
 
 
 def test_a_label_can_change_only_its_capital_letters(client, label_id):
@@ -89,8 +89,8 @@ def test_other_cannot_be_renamed_but_can_be_recoloured(client, label_id):
     url = f"/api/labels/{label_id('Other')}"
 
     assert client.patch(url, json={"name": "Misc"}).status_code == 409
-    assert client.patch(url, json={"color": "#ff86c8"}).status_code == 200
-    assert labels(client)[-1] == ("Other", "#ff86c8")
+    assert client.patch(url, json={"color": "#f0b3c2"}).status_code == 200
+    assert labels(client)[-1] == ("Other", "#f0b3c2")
 
 
 def test_removing_a_label_moves_its_people_to_other(client, add_person, label_id):
@@ -111,7 +111,7 @@ def test_other_cannot_be_removed(client, label_id):
 
 @pytest.mark.parametrize("method", ["PATCH", "DELETE"])
 def test_unknown_label_is_not_found(client, method):
-    body = {"color": "#ff86c8"} if method == "PATCH" else None
+    body = {"color": "#f0b3c2"} if method == "PATCH" else None
 
     assert client.request(method, "/api/labels/999", json=body).status_code == 404
 
@@ -128,7 +128,7 @@ def test_labels_count_their_people(client, add_person, label_id):
 
 def test_a_person_can_have_a_label_and_change_it(client, add_person, label_id):
     person = add_person("Ana", 12, 5, label_id=label_id("Family"))
-    assert person["label"] == {"id": label_id("Family"), "name": "Family", "color": "#e8635a"}
+    assert person["label"] == {"id": label_id("Family"), "name": "Family", "color": "#de8468"}
 
     response = client.patch(f"/api/people/{person['id']}", json={"label_id": label_id("Friends")})
     assert response.json()["label"]["name"] == "Friends"
@@ -173,24 +173,24 @@ def test_any_colour_can_be_used_and_is_stored_in_lower_case(client, label_id):
     assert ("Book club", "#ab12cd") in labels(client)
 
 
-@pytest.mark.parametrize("color", ["#e8635a", "#E8635A"])  # Family's red
+@pytest.mark.parametrize("color", ["#de8468", "#DE8468"])  # Family's red
 def test_two_labels_cannot_share_a_colour(client, label_id, color):
     created = client.post("/api/labels", json={"name": "Book club", "color": color})
     recoloured = client.patch(f"/api/labels/{label_id('Friends')}", json={"color": color})
 
     assert (created.status_code, recoloured.status_code) == (409, 409)
     assert created.json()["detail"] == "Family already uses that colour."
-    assert ("Friends", "#86d672") in labels(client)
+    assert ("Friends", "#93be86") in labels(client)
 
 
 def test_a_label_can_keep_its_own_colour(client, label_id):
-    assert client.patch(f"/api/labels/{label_id('Family')}", json={"color": "#e8635a"}).status_code == 200
+    assert client.patch(f"/api/labels/{label_id('Family')}", json={"color": "#de8468"}).status_code == 200
 
 
 def test_a_removed_labels_colour_becomes_free(client, label_id):
     client.delete(f"/api/labels/{label_id('Family')}")
 
-    assert client.post("/api/labels", json={"name": "Relatives", "color": "#e8635a"}).status_code == 201
+    assert client.post("/api/labels", json={"name": "Relatives", "color": "#de8468"}).status_code == 201
 
 
 def test_palette_names_become_colours(client, label_id):
@@ -203,4 +203,4 @@ def test_palette_names_become_colours(client, label_id):
     finally:
         command.upgrade(config, "head")
 
-    assert ("Family", "#e8635a") in labels(client)
+    assert ("Family", "#de8468") in labels(client)

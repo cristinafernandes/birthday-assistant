@@ -21,14 +21,14 @@ Every route except `/api/health` needs the header `Authorization: Bearer <APP_PA
 
 ## Labels
 
-Every person has one label. Each label has a name and a colour, stored as `#rrggbb`. No two labels share a colour. The user's saved colours live in the `color` table (`/api/colors`), which starts with ten. Pickers offer only saved colours no other label uses. **+** opens the app's colour picker (`react-colorful`) with its own Add colour and Cancel buttons; the **×** on a colour removes it from the list, without changing labels that use it. Calendar day numbers switch between dark and white text to stay readable.
+Every person has one label. Each label has a name and a colour, stored as `#rrggbb`. No two labels share a colour. The user's saved colours live in the `color` table (`/api/colors`), which starts with ten soft colours that suit the app (`NAMES` in `frontend/src/labels.tsx` gives them names). Pickers offer only saved colours no other label uses. **+** opens the app's colour picker (`react-colorful`) with its own Add colour and Cancel buttons; the **×** on a colour removes it from the list, without changing labels that use it. Calendar day numbers switch between dark and white text to stay readable.
 
 - `GET`, `POST /api/labels` and `PATCH`, `DELETE /api/labels/{id}`. `PATCH` changes the name, the colour or both. Names are unique, ignoring case.
 - The migration creates seven default labels. `Other` is used when no label is chosen and cannot be renamed or removed. Removing any other label moves its people to `Other`.
 
 ## Screens
 
-- **Upcoming** (`/`): everyone's next birthday over the coming year, soonest first. The nearest one is highlighted.
+- **Upcoming** (`/`): everyone's next birthday over the coming year, soonest first. The nearest date is highlighted in one card, listing everyone who shares it. Later birthdays are grouped the same way, one card per date. People are shown with their initials on their label's colour.
 - **Calendar** (`/calendar`): one month at a time. Days with birthdays take their label's colour, or are split between several. Tapping one lists its people. A birthday is not shown for years before the person was born.
 - **People** (`/people`): everyone by name, with a search that ignores case and accents.
 - **Add and edit** (`/people/new`, `/people/{id}`): one shared form that checks input before saving. The date can be typed as one run of digits (`12051990`): the cursor moves from day to month to year by itself. Deleting asks for confirmation.

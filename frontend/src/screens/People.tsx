@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Person } from '../api'
 import { MONTHS } from '../dates'
+import { Avatar } from '../Avatar'
 import { LabelTag } from '../labels'
 import { LoadFailed } from '../LoadFailed'
 import { useLoad } from '../useLoad'
@@ -36,6 +37,7 @@ export function People() {
         {found.map((person) => (
           <li key={person.id}>
             <Link className="row" to={`/people/${person.id}`}>
+              <Avatar person={person} />
               <span className="row-main">
                 <span className="row-name">{person.name}</span>
                 <span className="muted">

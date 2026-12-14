@@ -24,6 +24,15 @@ export function longDate(isoDate: string): string {
   })
 }
 
+/** "2026-05-12" -> "Tue 12 May" */
+export function shortDate(isoDate: string): string {
+  return new Date(`${isoDate}T00:00`).toLocaleDateString(LOCALE, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
+}
+
 export function dateExists(day: number, month: number, year: number): boolean {
   const date = new Date(year, month - 1, day)
   return date.getMonth() === month - 1 && date.getDate() === day

@@ -4,16 +4,16 @@ import { api, ApiError, type Label, type SavedColor } from './api'
 
 // Names for the colours the app starts with; colours the user adds are described by their code.
 const NAMES: Record<string, string> = {
-  '#e8635a': 'red',
-  '#f9a64a': 'orange',
-  '#f8e06a': 'yellow',
-  '#86d672': 'green',
-  '#2fa898': 'teal',
-  '#8fd8f7': 'sky',
-  '#5b84f0': 'blue',
-  '#c9a5fa': 'violet',
-  '#ff86c8': 'pink',
-  '#b9c1be': 'grey',
+  '#de8468': 'terracotta',
+  '#b98aa9': 'mauve',
+  '#ecc86e': 'honey',
+  '#93be86': 'sage',
+  '#5eab9d': 'eucalyptus',
+  '#a9d3e6': 'sky',
+  '#7896d2': 'dusty blue',
+  '#d2b8ea': 'lavender',
+  '#f0b3c2': 'rose',
+  '#d9cbbd': 'taupe',
 }
 
 const colorName = (hex: string) => NAMES[hex] ?? `colour ${hex}`

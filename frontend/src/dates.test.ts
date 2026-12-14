@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { countdown, longDate } from './dates'
+import { countdown, longDate, shortDate } from './dates'
 
 test.each([
   [0, 'Today'],
@@ -11,4 +11,8 @@ test.each([
 
 test('writes a date out in full', () => {
   expect(longDate('2026-05-12')).toBe('Tuesday 12 May')
+})
+
+test('writes a date out briefly', () => {
+  expect(shortDate('2026-05-12')).toBe('Tue 12 May')
 })

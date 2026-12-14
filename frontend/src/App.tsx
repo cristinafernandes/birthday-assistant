@@ -9,6 +9,14 @@ import { Passcode } from './screens/Passcode'
 import { People } from './screens/People'
 import { Upcoming } from './screens/Upcoming'
 
+function Icon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  )
+}
+
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(isLoggedIn)
 
@@ -18,14 +26,19 @@ export default function App() {
     <BrowserRouter>
       <nav aria-label="Main">
         <NavLink to="/" end>
+          <Icon d="M4 10h16v4H4zM6 14v6h12v-6M12 10v10M12 10c-1-3-5-5-6-2.5S9 10 12 10Zm0 0c1-3 5-5 6-2.5S15 10 12 10Z" />
           Upcoming
         </NavLink>
-        <NavLink to="/calendar">Calendar</NavLink>
+        <NavLink to="/calendar">
+          <Icon d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M8 3v4M16 3v4" />
+          Calendar
+        </NavLink>
         <NavLink to="/people" end>
+          <Icon d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.7 3 2.4 3.5 5.2" />
           People
         </NavLink>
         <NavLink className="add" to="/people/new" aria-label="Add birthday">
-          +
+          <Icon d="M12 5v14M5 12h14" />
         </NavLink>
       </nav>
       <main>
