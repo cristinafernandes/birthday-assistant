@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { api, type UpcomingPerson } from '../api'
+import { LabelTag } from '../labels'
 import { LoadFailed } from '../LoadFailed'
 import { countdown, longDate, MONTHS } from '../dates'
 import { useLoad } from '../useLoad'
@@ -42,6 +43,7 @@ export function Upcoming() {
               <HeroCountdown days={person.days_until} />
               <span className="hero-name">{person.name}</span>
               <span>{[longDate(person.next_birthday), ageText(person)].filter(Boolean).join(', ')}</span>
+              <LabelTag label={person.label} />
             </Link>
           </li>
         ))}
@@ -56,7 +58,9 @@ export function Upcoming() {
               </span>
               <span className="row-main">
                 <span className="row-name">{person.name}</span>
-                <span className="muted">{ageText(person)}</span>
+                <span className="muted">
+                  <LabelTag label={person.label} /> {ageText(person)}
+                </span>
               </span>
               <span className="muted">{countdown(person.days_until)}</span>
             </Link>

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 
-/** Loads data when the screen opens. `load` must be a stable function. */
+/** Loads data when the screen opens and on `reload`. `load` must be a stable function. */
 export function useLoad<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T>()
   const [failed, setFailed] = useState(false)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -14,7 +15,7 @@ export function useLoad<T>(load: () => Promise<T>) {
     return () => {
       active = false
     }
-  }, [load])
+  }, [load, version])
 
-  return { data, failed }
+  return { data, failed, reload: () => setVersion(version + 1) }
 }

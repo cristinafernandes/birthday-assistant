@@ -22,12 +22,19 @@ def database():
     with engine.begin() as connection:
         connection.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
     command.upgrade(Config("alembic.ini"), "head")
+    with engine.connect() as connection:
+        labels = connection.execute(text("SELECT name, color FROM label ORDER BY id")).mappings().all()
+        colors = connection.execute(text("SELECT hex FROM color ORDER BY id")).mappings().all()
+    return labels, colors
 
 
 @pytest.fixture(autouse=True)
-def empty_tables(database):
+def only_defaults(database):
+    labels, colors = database
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE person RESTART IDENTITY"))
+        connection.execute(text("TRUNCATE person, label, color RESTART IDENTITY"))
+        connection.execute(text("INSERT INTO label (name, color) VALUES (:name, :color)"), labels)
+        connection.execute(text("INSERT INTO color (hex) VALUES (:hex)"), colors)
 
 
 @pytest.fixture
@@ -38,6 +45,14 @@ def anonymous_client():
 @pytest.fixture
 def client():
     return TestClient(app, headers={"Authorization": "Bearer test-passcode"})
+
+
+@pytest.fixture
+def label_id(client):
+    def find(name: str) -> int:
+        return next(label["id"] for label in client.get("/api/labels").json() if label["name"] == name)
+
+    return find
 
 
 @pytest.fixture

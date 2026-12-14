@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Person } from '../api'
 import { MONTHS } from '../dates'
+import { LabelTag } from '../labels'
 import { LoadFailed } from '../LoadFailed'
 import { useLoad } from '../useLoad'
 
@@ -37,6 +38,9 @@ export function People() {
             <Link className="row" to={`/people/${person.id}`}>
               <span className="row-main">
                 <span className="row-name">{person.name}</span>
+                <span className="muted">
+                  <LabelTag label={person.label} />
+                </span>
               </span>
               <span className="muted">{birthDate(person)}</span>
             </Link>
@@ -46,6 +50,9 @@ export function People() {
       {found.length === 0 && (
         <p className="empty">{people.length === 0 ? 'No birthdays saved yet.' : 'Nobody by that name.'}</p>
       )}
+      <Link className="text-link" to="/labels">
+        Manage labels
+      </Link>
     </>
   )
 }

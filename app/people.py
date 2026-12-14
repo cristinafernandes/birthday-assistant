@@ -8,7 +8,8 @@ from sqlalchemy import func, select
 
 from app.birthdays import Today, next_birthday
 from app.db import DbSession
-from app.models import Person
+from app.labels import LabelOut, get_other_label
+from app.models import Label, Person
 
 router = APIRouter(prefix="/people", tags=["people"])
 
@@ -21,6 +22,7 @@ class PersonIn(BaseModel):
     birth_month: int = Field(ge=1, le=12)
     birth_year: int | None = Field(default=None, ge=1900, le=9999)
     notes: str | None = None
+    label_id: int | None = None  # None means the Other label
     reminder_enabled: bool = True
     reminder_days_before: int = Field(default=1, ge=0, le=30)
 
@@ -39,6 +41,8 @@ class PersonIn(BaseModel):
 
 class PersonOut(PersonIn):
     id: int
+    label_id: int
+    label: LabelOut
 
 
 class UpcomingOut(PersonOut):
@@ -57,12 +61,22 @@ def get_person(person_id: int, session: DbSession) -> Person:
 PersonById = Annotated[Person, Depends(get_person)]
 
 
-@router.post("", status_code=201, response_model=PersonOut)
-def create_person(data: PersonIn, session: DbSession):
-    person = Person(**data.model_dump())
+def save(person: Person, data: PersonIn, session: DbSession) -> Person:
+    values = data.model_dump()
+    if data.label_id is None:
+        values["label_id"] = get_other_label(session).id
+    elif session.get(Label, data.label_id) is None:
+        raise HTTPException(422, "Unknown label")
+    for field, value in values.items():
+        setattr(person, field, value)
     session.add(person)
     session.commit()
     return person
+
+
+@router.post("", status_code=201, response_model=PersonOut)
+def create_person(data: PersonIn, session: DbSession):
+    return save(Person(), data, session)
 
 
 @router.get("", response_model=list[PersonOut])
@@ -102,10 +116,7 @@ def update_person(person: PersonById, changes: dict[str, Any], session: DbSessio
         updated = PersonIn.model_validate({**current, **changes})
     except ValidationError as error:
         raise RequestValidationError(error.errors())
-    for field, value in updated.model_dump().items():
-        setattr(person, field, value)
-    session.commit()
-    return person
+    return save(person, updated, session)
 
 
 @router.delete("/{person_id}", status_code=204)

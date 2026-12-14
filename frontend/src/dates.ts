@@ -1,5 +1,10 @@
 const LOCALE = 'en-GB'
 
+export const WEEKDAYS = Array.from({ length: 7 }, (_, day) =>
+  // 1 January 2024 was a Monday
+  new Date(2024, 0, 1 + day).toLocaleDateString(LOCALE, { weekday: 'long' }),
+)
+
 export const MONTHS = Array.from({ length: 12 }, (_, month) =>
   new Date(2000, month, 1).toLocaleDateString(LOCALE, { month: 'long' }),
 )

@@ -1,7 +1,17 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
-import { PersonForm } from './PersonForm'
+import type { PersonInput } from './api'
+import { PersonForm as Form } from './PersonForm'
+
+const labels = [
+  { id: 1, name: 'Family', color: '#e8635a' },
+  { id: 7, name: 'Other', color: '#b9c1be' },
+]
+
+function PersonForm(props: { person?: PersonInput; onSave: (person: PersonInput) => Promise<void> }) {
+  return <Form labels={labels} {...props} />
+}
 
 async function fill(fields: { name?: string; day?: string; month?: string; year?: string; days?: string }) {
   const onSave = vi.fn().mockResolvedValue(undefined)
@@ -29,6 +39,7 @@ test('saves what was typed', async () => {
     birth_month: 5,
     birth_year: 1990,
     notes: null,
+    label_id: 7,
     reminder_enabled: true,
     reminder_days_before: 3,
   })
@@ -65,7 +76,7 @@ test('turning the reminder off hides the days field and keeps the saved value', 
   const onSave = vi.fn().mockResolvedValue(undefined)
   const user = userEvent.setup()
   const person = {
-    name: 'Ana', birth_day: 12, birth_month: 5, birth_year: null, notes: null,
+    name: 'Ana', birth_day: 12, birth_month: 5, birth_year: null, notes: null, label_id: 1,
     reminder_enabled: true, reminder_days_before: 7,
   }
   render(<PersonForm person={person} onSave={onSave} />)
@@ -138,4 +149,19 @@ test('deleting a digit does not jump to the next box', async () => {
 
   expect(month).toHaveValue('4')
   expect(month).toHaveFocus()
+})
+
+test('saves the chosen label', async () => {
+  const onSave = vi.fn().mockResolvedValue(undefined)
+  const user = userEvent.setup()
+  render(<PersonForm onSave={onSave} />)
+
+  expect(screen.getByLabelText('Other')).toBeChecked()
+  await user.type(screen.getByLabelText('Name'), 'Ana')
+  await user.click(screen.getByLabelText('Day'))
+  await user.keyboard('1205')
+  await user.click(screen.getByLabelText('Family'))
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ label_id: 1 }))
 })

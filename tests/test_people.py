@@ -5,7 +5,7 @@ import pytest
 ANA = {"name": "Ana", "birth_day": 12, "birth_month": 5, "birth_year": 1990}
 
 
-def test_create_and_read_a_person(client):
+def test_create_and_read_a_person(client, label_id):
     created = client.post("/api/people", json={**ANA, "notes": "Loves pottery"})
 
     assert created.status_code == 201
@@ -14,6 +14,8 @@ def test_create_and_read_a_person(client):
         **ANA,
         "id": person["id"],
         "notes": "Loves pottery",
+        "label_id": label_id("Other"),
+        "label": {"id": label_id("Other"), "name": "Other", "color": "#b9c1be"},
         "reminder_enabled": True,
         "reminder_days_before": 1,
     }

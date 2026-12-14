@@ -58,7 +58,7 @@ test('people who share the next birthday are highlighted together', async ({ pag
 test('edit a birthday', async ({ page }) => {
   await seed(page, [{ name: 'Ana', birth_day: 12, birth_month: 5 }])
   await page.goto('/people')
-  await page.getByRole('link', { name: 'Ana' }).click()
+  await page.getByRole('link', { name: /^Ana/ }).click()
 
   await page.getByLabel('Name', { exact: true }).fill('Ana Silva')
   await page.getByLabel('Day', { exact: true }).fill('13')
@@ -74,7 +74,7 @@ test('edit a birthday', async ({ page }) => {
 test('delete a birthday only after confirming', async ({ page }) => {
   await seed(page, [{ name: 'Ana', birth_day: 12, birth_month: 5 }])
   await page.goto('/people')
-  await page.getByRole('link', { name: 'Ana' }).click()
+  await page.getByRole('link', { name: /^Ana/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Delete Ana?' })
 
   await page.getByRole('button', { name: 'Delete' }).click()
@@ -128,7 +128,7 @@ test('the navigation fits on a narrow phone', async ({ page }) => {
   await page.goto('/people/new')
 
   const nav = page.getByRole('navigation', { name: 'Main' })
-  for (const name of ['Upcoming', 'People', 'Add birthday']) {
+  for (const name of ['Upcoming', 'Calendar', 'People', 'Add birthday']) {
     await expect(nav.getByRole('link', { name })).toBeInViewport({ ratio: 1 })
   }
 })

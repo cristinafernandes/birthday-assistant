@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, FastAPI
 from sqlalchemy import text
 
-from app import people
+from app import colors, labels, people
 from app.auth import require_passcode
 from app.db import DbSession
 
@@ -17,6 +17,8 @@ def health(session: DbSession) -> dict[str, str]:
     return {"status": "ok"}
 
 
+private.include_router(colors.router)
+private.include_router(labels.router)
 private.include_router(people.router)
 
 app.include_router(public)

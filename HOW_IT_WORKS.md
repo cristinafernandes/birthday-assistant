@@ -1,6 +1,6 @@
 # How it works
 
-Current state: phases 1-3 of `PLAN.md`. Birthdays can be added, edited, deleted, searched and browsed in the app. The assistant and reminder delivery are not built yet.
+Current state: phases 1-4 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar. The assistant and reminder delivery are not built yet.
 
 ## Parts
 
@@ -19,11 +19,20 @@ Every route except `/api/health` needs the header `Authorization: Bearer <APP_PA
 - `GET /api/people/upcoming?days=30` lists birthdays from today, soonest first, with days until and age turning (empty when the year is unknown). Feb 29 birthdays fall on Feb 28 in non-leap years.
 - Reminders default to on, one day before.
 
+## Labels
+
+Every person has one label. Each label has a name and a colour, stored as `#rrggbb`. No two labels share a colour. The user's saved colours live in the `color` table (`/api/colors`), which starts with ten. Pickers offer only saved colours no other label uses. **+** opens the app's colour picker (`react-colorful`) with its own Add colour and Cancel buttons; the **×** on a colour removes it from the list, without changing labels that use it. Calendar day numbers switch between dark and white text to stay readable.
+
+- `GET`, `POST /api/labels` and `PATCH`, `DELETE /api/labels/{id}`. `PATCH` changes the name, the colour or both. Names are unique, ignoring case.
+- The migration creates seven default labels. `Other` is used when no label is chosen and cannot be renamed or removed. Removing any other label moves its people to `Other`.
+
 ## Screens
 
 - **Upcoming** (`/`): everyone's next birthday over the coming year, soonest first. The nearest one is highlighted.
+- **Calendar** (`/calendar`): one month at a time. Days with birthdays take their label's colour, or are split between several. Tapping one lists its people. A birthday is not shown for years before the person was born.
 - **People** (`/people`): everyone by name, with a search that ignores case and accents.
 - **Add and edit** (`/people/new`, `/people/{id}`): one shared form that checks input before saving. The date can be typed as one run of digits (`12051990`): the cursor moves from day to month to year by itself. Deleting asks for confirmation.
+- **Labels** (`/labels`, linked from Calendar and People): create, rename, recolour and remove labels. Renaming or removing one that people have first warns how many are affected; otherwise it happens straight away.
 
 Light and dark follow the device setting.
 

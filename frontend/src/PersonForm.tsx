@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import type { PersonInput } from './api'
+import type { Label, PersonInput } from './api'
 import { DateInput } from './DateInput'
 import { dateExists } from './dates'
+import { LabelPicker } from './labels'
 
 type Errors = Partial<Record<'name' | 'date' | 'reminder' | 'save', string>>
 
@@ -28,10 +29,11 @@ function validate(person: PersonInput): Errors {
 
 interface Props {
   person?: PersonInput
+  labels: Label[]
   onSave: (person: PersonInput) => Promise<void>
 }
 
-export function PersonForm({ person, onSave }: Props) {
+export function PersonForm({ person, labels, onSave }: Props) {
   const [errors, setErrors] = useState<Errors>({})
   const [reminder, setReminder] = useState(person?.reminder_enabled ?? true)
   const [saving, setSaving] = useState(false)
@@ -47,6 +49,7 @@ export function PersonForm({ person, onSave }: Props) {
       birth_month: Number(text('month')),
       birth_year: text('year') ? Number(text('year')) : null,
       notes: text('notes') || null,
+      label_id: Number(text('label')),
       reminder_enabled: reminder,
       // The field is hidden while reminders are off: keep the previous value.
       reminder_days_before: reminder
@@ -77,6 +80,8 @@ export function PersonForm({ person, onSave }: Props) {
 
       <DateInput person={person} />
       {errors.date && <p role="alert">{errors.date}</p>}
+
+      <LabelPicker labels={labels} selected={person?.label_id} />
 
       <label>
         Notes (optional)

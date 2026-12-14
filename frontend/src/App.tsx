@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router'
 import { isLoggedIn } from './api'
+import { Calendar } from './screens/Calendar'
 import { EditPerson } from './screens/EditPerson'
+import { Labels } from './screens/Labels'
 import { NewPerson } from './screens/NewPerson'
 import { Passcode } from './screens/Passcode'
 import { People } from './screens/People'
@@ -18,6 +20,7 @@ export default function App() {
         <NavLink to="/" end>
           Upcoming
         </NavLink>
+        <NavLink to="/calendar">Calendar</NavLink>
         <NavLink to="/people" end>
           People
         </NavLink>
@@ -28,6 +31,8 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Upcoming />} />
+          <Route path="/calendar" element={<Calendar />} />
+          <Route path="/labels" element={<Labels />} />
           <Route path="/people" element={<People />} />
           <Route path="/people/new" element={<NewPerson />} />
           <Route path="/people/:id" element={<EditPerson />} />

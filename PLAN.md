@@ -30,7 +30,9 @@ package.json    root scripts: test, test:e2e
 
 `person`: id, name, birth_day, birth_month, birth_year (nullable, year often unknown), notes (nullable), label_id, reminder_enabled (bool), reminder_days_before (int, default 1), last_reminded_on (date, nullable), created_at.
 
-`label`: id, name (unique), colour (from the app's palette).
+`label`: id, name (unique), colour (`#rrggbb`, unique).
+
+`color`: id, hex (unique). The user's saved colours.
 
 `push_subscription`: id, endpoint (unique), p256dh, auth, created_at.
 
@@ -84,21 +86,27 @@ All routes below are under `/api`.
 
 ## Phase 4 - Labels and calendar
 
-Default labels: Family, Close friends, Friends, Work colleagues, School and university, Neighbours, Other. One per person; existing people become Other. The user can create and remove labels and choose their colours from a palette the app provides. Removing a label moves its people to Other, which cannot be removed.
+Default labels: Family, Close friends, Friends, Work colleagues, School and university, Neighbours, Other. One per person; existing people become Other. The user can create, rename and remove labels and choose their colours: the app suggests a palette, offers only colours no other label uses, and keeps a saved list of colours the user can add to (as many as they like) and remove from. Two labels cannot share a colour; removing a colour from the list does not change labels using it. Removing a label moves its people to Other, which cannot be removed.
 
-- [ ] `label` table and `person.label_id` added with a migration that creates the default labels
-- [ ] `GET`, `POST /api/labels` and `PATCH`, `DELETE /api/labels/{id}`; duplicate names and colours outside the palette are rejected
-- [ ] Person API accepts and returns the label and rejects unknown ones
-- [ ] Manage labels screen: create, change colour, and remove with confirmation that says how many people move to Other
-- [ ] Label picker on the add and edit form; each label has its own colour, shown next to people in the lists
-- [ ] Calendar screen: one month at a time, with previous, next and today; linked from the navigation
-- [ ] Days with birthdays are filled with their label's colour; other days stay plain; today is marked
-- [ ] A day shared by several labels is split between their colours
-- [ ] Tapping a day lists its people; a legend explains the colours, so colour is never the only cue
-- [ ] Palette colours are easy to tell apart and readable in light and dark mode
-- [ ] Feb 29 birthdays show on Feb 28 in non-leap years
-- [ ] Tests: label API, including removing a label in use and protecting Other; calendar month layout, shared days, leap years, year boundary. Playwright: create, recolour and remove a label; choose a label, see its colour on the right day, change month, open a day
-- [ ] All suites pass
+- [x] `label` table and `person.label_id` added with a migration that creates the default labels
+- [x] `GET`, `POST /api/labels` and `PATCH`, `DELETE /api/labels/{id}`; duplicate names and colours outside the palette are rejected
+- [x] Person API accepts and returns the label and rejects unknown ones
+- [x] Manage labels screen: create, change colour, and remove with confirmation that says how many people move to Other
+- [x] Label picker on the add and edit form; each label has its own colour, shown next to people in the lists
+- [x] Calendar screen: one month at a time, with previous, next and today; linked from the navigation
+- [x] Days with birthdays are filled with their label's colour; other days stay plain; today is marked
+- [x] A day shared by several labels is split between their colours
+- [x] Tapping a day lists its people; a legend explains the colours, so colour is never the only cue
+- [x] Palette colours are easy to tell apart and readable in light and dark mode
+- [x] Feb 29 birthdays show on Feb 28 in non-leap years
+- [x] Tests: label API, including removing a label in use and protecting Other; calendar month layout, shared days, leap years, year boundary. Playwright: create, recolour and remove a label; choose a label, see its colour on the right day, change month, open a day
+- [x] Rename labels from the Manage labels screen; the new name applies to everyone with that label. Empty and duplicate names are rejected; Other cannot be renamed
+- [x] Renaming or removing a label that people have shows a warning with how many are affected. The removal warning says they move to Other and offers renaming instead. No warning when nobody has the label
+- [x] Renaming and the warnings are covered by API and Playwright tests
+- [x] The colour picker offers only colours no other label uses, plus a way to add any colour; two labels cannot share a colour (API and Playwright tests)
+- [x] Saved colours: `color` table seeded with the ten suggested ones; `GET`, `POST /api/colors`, `DELETE /api/colors/{id}`. In the picker, + opens a colour chooser with an Add colour button, and each colour has an x to remove it (API and Playwright tests)
+- [x] Removal warning reads: "Are you sure you want to remove this label? X people will be relabelled as \"Other\" if you proceed."
+- [x] All suites pass
 
 ## Phase 5 - Assistant agent
 
