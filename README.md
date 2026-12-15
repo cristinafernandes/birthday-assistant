@@ -8,6 +8,7 @@ Requires Docker, uv and Node.
 
 ```
 cp .env.example .env    # then set APP_PASSCODE, and OPENROUTER_API_KEY for the assistant
+uv run python -m app.vapid >> .env   # keys for notifications
 uv sync
 npm install
 npx playwright install chromium

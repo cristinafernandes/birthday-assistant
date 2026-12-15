@@ -108,6 +108,11 @@ export const api = {
     return call('POST', '/chat/voice', form)
   },
 
+  reminders: (): Promise<UpcomingPerson[]> => call('GET', '/reminders/today'),
+  pushKey: (): Promise<{ public_key: string }> => call('GET', '/push/key'),
+  subscribe: (subscription: PushSubscriptionJSON): Promise<void> => call('POST', '/push/subscriptions', subscription),
+  unsubscribe: (endpoint: string): Promise<void> => call('DELETE', '/push/subscriptions', { endpoint }),
+
   colors: (): Promise<SavedColor[]> => call('GET', '/colors'),
   addColor: (hex: string): Promise<SavedColor> => call('POST', '/colors', { hex }),
   removeColor: (id: number): Promise<void> => call('DELETE', `/colors/${id}`),

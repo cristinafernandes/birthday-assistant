@@ -1,10 +1,15 @@
+import { useCallback } from 'react'
 import { Link } from 'react-router'
 import { api, type UpcomingPerson } from '../api'
 import { Avatar } from '../Avatar'
 import { countdown, longDate, shortDate } from '../dates'
+import { Icon } from '../Icon'
 import { LabelTag } from '../labels'
 import { LoadFailed } from '../LoadFailed'
+import { Notifications } from '../Notifications'
 import { useLoad } from '../useLoad'
+
+const BELL = 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0'
 
 const ageText = ({ turning }: UpcomingPerson) => (turning === null ? '' : `turns ${turning}`)
 
@@ -29,10 +34,12 @@ function HeroCountdown({ days }: { days: number }) {
 }
 
 export function Upcoming() {
-  const { data: people, failed } = useLoad(api.upcoming)
+  const { data, failed } = useLoad(useCallback(() => Promise.all([api.upcoming(), api.reminders()]), []))
 
   if (failed) return <LoadFailed />
-  if (!people) return null
+  if (!data) return null
+
+  const [people, reminders] = data
 
   // Everyone whose birthday is the soonest one shares the highlighted card.
   const next = people.filter((person) => person.days_until === people[0].days_until)
@@ -41,6 +48,18 @@ export function Upcoming() {
   return (
     <>
       <h1>Upcoming</h1>
+      {reminders.length > 0 && (
+        <section className="reminders" aria-label="Reminders">
+          <Icon d={BELL} />
+          <ul>
+            {reminders.map((person) => (
+              <li key={person.id}>
+                {person.name}'s birthday is {countdown(person.days_until).toLowerCase()}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {people.length === 0 && (
         <div className="empty">
           <p>No birthdays saved yet.</p>
@@ -96,6 +115,7 @@ export function Upcoming() {
           </li>
         ))}
       </ul>
+      <Notifications />
     </>
   )
 }

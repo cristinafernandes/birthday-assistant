@@ -4,7 +4,7 @@ import path from 'node:path'
 // Own ports and database, so e2e runs never touch the development data.
 const API_URL = 'http://127.0.0.1:8011'
 const WEB_URL = 'http://localhost:5174'
-const FAKE_OPENROUTER = 'http://127.0.0.1:8012'
+const FAKE_SERVICES = 'http://127.0.0.1:8012' // e2e/helpers/fake_services.py
 const DATABASE_URL = 'postgresql+psycopg://birthdays:birthdays@localhost:5432/birthdays_e2e'
 
 // The browser's microphone plays this recording, saying "Add Ana, born on the twelfth of May."
@@ -16,7 +16,7 @@ export default defineConfig({
   use: {
     baseURL: WEB_URL,
     trace: 'retain-on-failure',
-    permissions: ['microphone'],
+    permissions: ['microphone', 'notifications'],
     launchOptions: {
       args: [
         '--use-fake-ui-for-media-stream',
@@ -28,8 +28,8 @@ export default defineConfig({
   projects: [{ name: 'phone', use: { ...devices['Pixel 7'] } }],
   webServer: [
     {
-      command: 'uv run python e2e/helpers/fake_openrouter.py 8012',
-      url: `${FAKE_OPENROUTER}/health`,
+      command: 'uv run python e2e/helpers/fake_services.py 8012',
+      url: `${FAKE_SERVICES}/health`,
     },
     {
       command: 'uv run alembic upgrade head && uv run uvicorn app.main:app --port 8011',
@@ -38,8 +38,11 @@ export default defineConfig({
         DATABASE_URL,
         APP_PASSCODE: 'e2e-passcode',
         OPENROUTER_API_KEY: 'e2e-key',
-        OPENROUTER_BASE_URL: `${FAKE_OPENROUTER}/api/v1`,
+        OPENROUTER_BASE_URL: `${FAKE_SERVICES}/api/v1`,
         WHISPER_MODEL: 'base',
+        // Keys for these tests only
+        VAPID_PRIVATE_KEY: 'YW0cOrbi9N-b-rJWiYtla7ehf-nLrkCoY_lRgckw6EU',
+        VAPID_PUBLIC_KEY: 'BJov-zbdri7mZ5WBF1PNO_O5ruNxBeUa2EqaUmKh6_nnGHiEkJf0E8ZqrKvE1qHS2raCzjCR6JV0UxV2ikh0T7k',
       },
     },
     {

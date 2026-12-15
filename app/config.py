@@ -20,5 +20,14 @@ class Settings(BaseSettings):
     # Speech-to-text runs on this machine; the model is downloaded once on first use.
     whisper_model: str = "small"
 
+    # Reminders are checked every day at this time (24-hour clock, this machine's time zone).
+    reminder_time: str = Field(default="09:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+    # Web push. Generate with `uv run python -m app.vapid >> .env`.
+    vapid_private_key: str = ""
+    vapid_public_key: str = ""
+    # Push services ask for a contact; this placeholder keeps personal details out of every message.
+    vapid_contact: str = "mailto:reminders@birthdays-app.invalid"
+
 
 settings = Settings()

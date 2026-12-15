@@ -35,7 +35,7 @@ def database():
 def only_defaults(database):
     labels, colors = database
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE person, label, color RESTART IDENTITY"))
+        connection.execute(text("TRUNCATE person, label, color, push_subscription RESTART IDENTITY"))
         connection.execute(text("INSERT INTO label (name, color) VALUES (:name, :color)"), labels)
         connection.execute(text("INSERT INTO color (hex) VALUES (:hex)"), colors)
 

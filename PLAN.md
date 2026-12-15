@@ -125,17 +125,17 @@ Default labels: Family, Close friends, Friends, Work colleagues, School and univ
 
 ## Phase 6 - Reminders and web push
 
-- [ ] Scheduled job (APScheduler, inside the API process) runs hourly and finds people whose reminder is due, catching up if the laptop was asleep (until the birthday itself)
-- [ ] `last_reminded_on` ensures each reminder is sent once per birthday
-- [ ] `GET /reminders/today` returns due reminders; the home screen shows them as a banner
-- [ ] VAPID keys read from `.env`; generation command documented in README
-- [ ] Web app manifest and service worker; a "Turn on notifications" button asks permission and saves the subscription
-- [ ] `POST /push/subscriptions` and `DELETE /push/subscriptions` add and remove a subscription
-- [ ] The job sends each due reminder to every subscription; subscriptions the push service reports as gone (404/410) are removed
-- [ ] Tests with a fixed "today": due, not due, disabled, days_before = 0, year boundary, no duplicates, late catch-up
-- [ ] Push tests (push service stubbed at the HTTP boundary): reminder sent, gone subscription removed
-- [ ] Playwright: a seeded due reminder shows on the home screen; turning notifications on saves a subscription
-- [ ] All suites pass
+- [x] Scheduled job (APScheduler, inside the API process) runs daily at 09:00 (configurable), when the app starts, and after a person is added or changed; it catches up if the laptop was asleep (until the birthday itself)
+- [x] `last_reminded_on` ensures each reminder is sent once per birthday
+- [x] `GET /reminders/today` returns due reminders; the home screen shows them as a banner
+- [x] VAPID keys read from `.env`; generation command documented in README
+- [x] Web app manifest and service worker; a "Turn on notifications" button asks permission and saves the subscription
+- [x] `POST /push/subscriptions` and `DELETE /push/subscriptions` add and remove a subscription
+- [x] The job sends each due reminder to every subscription; subscriptions the push service reports as gone (404/410) are removed
+- [x] Tests with a fixed "today": due, not due, disabled, days_before = 0, year boundary, no duplicates, late catch-up
+- [x] Push tests (push service stubbed at the HTTP boundary): reminder sent, gone subscription removed
+- [x] Playwright: a seeded due reminder shows on the home screen; turning notifications on saves a subscription
+- [x] All suites pass
 
 ## Phase 7 - Home-screen listening button
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { seed, signIn } from './helpers/seed'
 
-// The assistant here is e2e/helpers/fake_openrouter.py, which understands a few fixed phrases.
+// The assistant here is e2e/helpers/fake_services.py, which understands a few fixed phrases.
 
 test.beforeEach(async ({ page }) => {
   await signIn(page)

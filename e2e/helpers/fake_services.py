@@ -1,7 +1,9 @@
-"""A stand-in for OpenRouter in browser tests, so they never call the real service.
+"""Stand-ins for OpenRouter and the browsers' push services in browser tests, so they never call real ones.
 
-It understands a few fixed phrases: "add <name> on <day>/<month> [as <label>]" and
-"when is <name>'s birthday?". Anything else is echoed back as "You said: ...".
+OpenRouter (/api/v1/chat/completions) understands a few fixed phrases: "add <name> on <day>/<month>
+[as <label>]" and "when is <name>'s birthday?". Anything else is echoed back as "You said: ...".
+
+Push (/push/<device>) accepts notifications and counts them; GET /push/received returns the count.
 """
 
 import json
@@ -41,12 +43,21 @@ def answer(messages: list[dict]) -> dict:
     return text(f"You said: {said}")
 
 
+pushes_received = 0
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        self.reply({"status": "ok"})
+        self.reply({"status": "ok", "pushes_received": pushes_received})
 
     def do_POST(self):
-        request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        global pushes_received
+        content = self.rfile.read(int(self.headers["Content-Length"]))
+        if self.path.startswith("/push/"):
+            assert self.headers["Authorization"].startswith("vapid ")
+            pushes_received += 1
+            return self.reply({}, status=201)
+        request = json.loads(content)
         assert request["provider"] == {"data_collection": "deny"}
         message = answer(request["messages"])
         finish = "tool_calls" if message.get("tool_calls") else "stop"
@@ -55,9 +66,9 @@ class Handler(BaseHTTPRequestHandler):
             "choices": [{"index": 0, "finish_reason": finish, "message": message}],
         })
 
-    def reply(self, body: dict):
+    def reply(self, body: dict, status: int = 200):
         data = json.dumps(body).encode()
-        self.send_response(200)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()

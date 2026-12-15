@@ -25,8 +25,12 @@ interface SeedPerson {
   label?: keyof typeof DEFAULT_LABELS
 }
 
+// The pretend device that fakePushService subscribes, sending to e2e/helpers/fake_services.py.
+export const PUSH_ENDPOINT = 'http://127.0.0.1:8012/push/e2e'
+
 /** Resets the e2e database to the default labels and colours, and these people. */
 export async function seed(page: Page, people: SeedPerson[] = []) {
+  await page.request.delete('/api/push/subscriptions', { headers, data: { endpoint: PUSH_ENDPOINT } })
   const existing = await page.request.get('/api/people', { headers })
   for (const { id } of await existing.json()) {
     await page.request.delete(`/api/people/${id}`, { headers })
@@ -64,4 +68,37 @@ export function birthdayIn(days: number) {
   const now = new Date()
   const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)
   return { birth_day: date.getDate(), birth_month: date.getMonth() + 1 }
+}
+
+/**
+ * Stands in for the browser's push service, which test browsers cannot reach. Subscribing returns
+ * PUSH_ENDPOINT, so notifications the app sends arrive at e2e/helpers/fake_services.py.
+ */
+export async function fakePushService(page: Page) {
+  await page.addInitScript((endpoint) => {
+    const keys = {
+      p256dh: 'BCQ0TdN8TW9bt_jCB2YHmt5VpX8OdnU8lc5i832GtlJysLpVwWtvikHaMc483jPDbye2twbC_pv1Lzvv721c-8k',
+      auth: 'MDEyMzQ1Njc4OWFiY2RlZg',
+    }
+    const subscribed = 'fake-push-subscribed'
+    const subscription = {
+      endpoint,
+      toJSON: () => ({ endpoint, expirationTime: null, keys }),
+      unsubscribe: async () => {
+        localStorage.removeItem(subscribed)
+        return true
+      },
+    }
+    PushManager.prototype.subscribe = async () => {
+      localStorage.setItem(subscribed, 'yes')
+      return subscription as unknown as PushSubscription
+    }
+    PushManager.prototype.getSubscription = async () =>
+      (localStorage.getItem(subscribed) ? subscription : null) as unknown as PushSubscription
+  }, PUSH_ENDPOINT)
+}
+
+/** How many notifications e2e/helpers/fake_services.py has received so far. */
+export async function pushesReceived(page: Page): Promise<number> {
+  return (await (await page.request.get('http://127.0.0.1:8012/health')).json()).pushes_received
 }

@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated, Any, Self
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
 from sqlalchemy import func, select
@@ -74,7 +74,17 @@ def save(person: Person, data: PersonIn, session: DbSession) -> Person:
     return person
 
 
-@router.post("", status_code=201, response_model=PersonOut)
+def check_reminders_after(tasks: BackgroundTasks, today: Today) -> None:
+    """A reminder that is already due goes out now rather than the next morning."""
+    from app import reminders  # here, as reminders builds on this module
+
+    tasks.add_task(reminders.check, today)
+
+
+AfterChange = Depends(check_reminders_after)
+
+
+@router.post("", status_code=201, response_model=PersonOut, dependencies=[AfterChange])
 def create_person(data: PersonIn, session: DbSession):
     return save(Person(), data, session)
 
@@ -109,7 +119,7 @@ def read_person(person: PersonById):
     return person
 
 
-@router.patch("/{person_id}", response_model=PersonOut)
+@router.patch("/{person_id}", response_model=PersonOut, dependencies=[AfterChange])
 def update_person(person: PersonById, changes: dict[str, Any], session: DbSession):
     current = PersonIn.model_validate(person).model_dump()
     try:

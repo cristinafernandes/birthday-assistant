@@ -9,6 +9,7 @@ from app import agent
 from app.birthdays import Today
 from app.config import settings
 from app.db import DbSession
+from app.people import AfterChange
 from app.transcribe import transcribe
 
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -60,12 +61,12 @@ def answer(messages: list[ChatMessage], session: DbSession, today: Today, llm: L
         raise HTTPException(502, "The assistant is not available right now. Please try again later.")
 
 
-@router.post("")
+@router.post("", dependencies=[AfterChange])
 def chat(data: ChatIn, session: DbSession, today: Today, llm: Llm) -> ChatOut:
     return ChatOut(reply=answer(data.messages, session, today, llm))
 
 
-@router.post("/voice")
+@router.post("/voice", dependencies=[AfterChange])
 def chat_by_voice(
     audio: Annotated[UploadFile, File()],
     session: DbSession,

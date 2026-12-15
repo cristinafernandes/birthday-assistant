@@ -1,11 +1,22 @@
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, Depends, FastAPI
 from sqlalchemy import text
 
-from app import chat, colors, labels, people
+from app import chat, colors, labels, people, push, reminders
 from app.auth import require_passcode
 from app.db import DbSession
 
-app = FastAPI(title="Birthdays")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler = reminders.start_scheduler()
+    yield
+    scheduler.shutdown(wait=False)
+
+
+app = FastAPI(title="Birthdays", lifespan=lifespan)
 
 public = APIRouter(prefix="/api")
 private = APIRouter(prefix="/api", dependencies=[Depends(require_passcode)])
@@ -21,6 +32,8 @@ private.include_router(chat.router)
 private.include_router(colors.router)
 private.include_router(labels.router)
 private.include_router(people.router)
+private.include_router(push.router)
+private.include_router(reminders.router)
 
 app.include_router(public)
 app.include_router(private)

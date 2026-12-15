@@ -1,6 +1,6 @@
 # How it works
 
-Current state: phases 1-5 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminder delivery is not built yet.
+Current state: phases 1-6 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. Opening the app from the phone's home screen with one tap to talk (phase 7) is not built yet.
 
 ## Parts
 
@@ -49,6 +49,25 @@ Every request asks OpenRouter to use only providers that do not keep or train on
 
 Without `OPENROUTER_API_KEY` the assistant answers 503 and the rest of the app works as usual.
 
+## Reminders
+
+A person's reminder applies from `reminder_days_before` days before their next birthday until the birthday itself (`app/reminders.py`). `GET /api/reminders/today` lists everyone whose reminder applies today, for the banner on Upcoming.
+
+`reminders.check` sends each due reminder once per birthday, recording the day in `person.last_reminded_on`. It runs:
+- every day at `REMINDER_TIME` (default 09:00), with APScheduler inside the API process. If the laptop is asleep then, it runs once when it wakes;
+- once when the API starts, to catch up on anything missed while it was off;
+- after a person is saved or changed, in the app or by the assistant, so a reminder that is already due goes out straight away.
+
+A reminder that cannot be delivered to any device is tried again at the next check, until the birthday has passed. Reminders only go out while the laptop is on.
+
+## Notifications
+
+Web push (`app/push.py`): each device that taps **Turn on notifications** on Upcoming is saved in `push_subscription`, and every reminder goes to all of them. A device the push service reports as gone is removed. The service worker (`frontend/public/sw.js`) shows the notification and opens the app when it is tapped.
+
+Notifications need VAPID keys in `.env` (`uv run python -m app.vapid >> .env`). They pass through the browser maker's push service (Google for Chrome) encrypted: it sees that a notification was sent, not its text. The contact the app gives push services is a placeholder, not the user's.
+
+A phone only allows notifications on an HTTPS address, so they work on the laptop now and on the phone once it reaches the app over Tailscale (phase 7).
+
 ## Configuration
 
 `app/config.py` reads settings from environment variables, then `.env`, then defaults. The app does not start without `APP_PASSCODE`.
@@ -57,5 +76,6 @@ Without `OPENROUTER_API_KEY` the assistant answers 503 and the rest of the app w
 
 - **pytest:** wipes and migrates `birthdays_test` at the start of each run, and empties its tables before each test.
 - **Vitest:** component tests next to the code in `frontend/src/`.
-- **Assistant:** pytest replaces OpenRouter with scripted answers through the `openai` client's HTTP layer (`tests/test_chat.py`); Playwright uses `e2e/helpers/fake_openrouter.py`, which understands a few fixed phrases. Neither calls the real service. `uv run pytest -m live` runs one test against the real OpenRouter with made-up data, only when asked. Voice tests run the real speech-to-text on `tests/fixtures/add-ana.wav`, which Playwright also plays as the browser's microphone.
+- **Reminders:** pytest replaces the push services with one that decrypts what it receives (`tests/test_reminders.py`). Playwright replaces the browser's subscribe step with one pointing at `e2e/helpers/fake_services.py`, which counts what arrives.
+- **Assistant:** pytest replaces OpenRouter with scripted answers through the `openai` client's HTTP layer (`tests/test_chat.py`); Playwright uses `e2e/helpers/fake_services.py`, which understands a few fixed phrases. Neither calls the real service. `uv run pytest -m live` runs one test against the real OpenRouter with made-up data, only when asked. Voice tests run the real speech-to-text on `tests/fixtures/add-ana.wav`, which Playwright also plays as the browser's microphone.
 - **Playwright:** builds the frontend and serves it on 5174 with its own backend on 8011, so it does not disturb running dev servers. `e2e/helpers/seed.ts` sets up data through the API. Uses a phone-sized screen.
