@@ -48,7 +48,7 @@ export function PersonForm({ person, labels, onSave }: Props) {
       birth_day: Number(text('day')),
       birth_month: Number(text('month')),
       birth_year: text('year') ? Number(text('year')) : null,
-      notes: text('notes') || null,
+      notes: person?.notes ?? null, // not editable here, so kept as it is
       label_id: Number(text('label')),
       reminder_enabled: reminder,
       // The field is hidden while reminders are off: keep the previous value.
@@ -83,10 +83,6 @@ export function PersonForm({ person, labels, onSave }: Props) {
 
       <LabelPicker labels={labels} selected={person?.label_id} />
 
-      <label>
-        Notes (optional)
-        <textarea name="notes" rows={3} defaultValue={person?.notes ?? ''} />
-      </label>
 
       <label className="check">
         <input type="checkbox" checked={reminder} onChange={(event) => setReminder(event.target.checked)} />

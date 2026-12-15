@@ -34,7 +34,7 @@ Every person has one label. Each label has a name and a colour, stored as `#rrgg
 - **Talk** (`/listen`): starts recording as soon as it opens, sends when tapped, and shows what was heard and the reply. The manifest's Talk shortcut opens it; it falls back to a button if recording cannot start, and to typing if the microphone is blocked.
 - **Assistant** (`/assistant`): a chat. Type, or tap the microphone, speak, and tap again to send.
 - **People** (`/people`): everyone by name, with a search that ignores case and accents.
-- **Add and edit** (`/people/new`, `/people/{id}`): one shared form that checks input before saving. The date can be typed as one run of digits (`12051990`): the cursor moves from day to month to year by itself. Deleting asks for confirmation.
+- **Add and edit** (`/people/new`, `/people/{id}`): one shared form that checks input before saving. It has no notes field; notes the assistant saved are kept when a person is edited. The date can be typed as one run of digits (`12051990`): the cursor moves from day to month to year by itself. Deleting asks for confirmation.
 - **Settings** (`/settings`, linked from People and Assistant): how long assistant messages are kept.
 - **Labels** (`/labels`, linked from Calendar and People): create, rename, recolour and remove labels. Renaming or removing one that people have first warns how many are affected; otherwise it happens straight away.
 

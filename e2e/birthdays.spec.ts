@@ -14,7 +14,6 @@ test('add the first birthday', async ({ page }) => {
   await page.getByLabel('Name', { exact: true }).fill('Ana')
   await page.getByLabel('Day', { exact: true }).click()
   await page.keyboard.type('12051990')
-  await page.getByLabel('Notes (optional)').fill('Loves pottery')
   await page.getByLabel('Days before (0 is on the day)').fill('3')
   await page.getByRole('button', { name: 'Save' }).click()
 
@@ -25,7 +24,6 @@ test('add the first birthday', async ({ page }) => {
   await expect(page.getByLabel('Day', { exact: true })).toHaveValue('12')
   await expect(page.getByLabel('Month')).toHaveValue('05')
   await expect(page.getByLabel('Year (optional)')).toHaveValue('1990')
-  await expect(page.getByLabel('Notes (optional)')).toHaveValue('Loves pottery')
   await expect(page.getByLabel('Days before (0 is on the day)')).toHaveValue('3')
 })
 

@@ -165,3 +165,20 @@ test('saves the chosen label', async () => {
 
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ label_id: 1 }))
 })
+
+test('has no notes field, and keeps notes already saved', async () => {
+  const onSave = vi.fn().mockResolvedValue(undefined)
+  const user = userEvent.setup()
+  const person = {
+    name: 'Ana', birth_day: 12, birth_month: 5, birth_year: null, notes: 'Loves pottery', label_id: 1,
+    reminder_enabled: true, reminder_days_before: 1,
+  }
+  render(<PersonForm person={person} onSave={onSave} />)
+
+  expect(screen.queryByLabelText(/Notes/)).not.toBeInTheDocument()
+  await user.clear(screen.getByLabelText('Name'))
+  await user.type(screen.getByLabelText('Name'), 'Ana Silva')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(onSave).toHaveBeenCalledWith({ ...person, name: 'Ana Silva' })
+})
