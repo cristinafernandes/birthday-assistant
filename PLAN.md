@@ -36,6 +36,8 @@ package.json    root scripts: test, test:e2e
 
 `push_subscription`: id, endpoint (unique), p256dh, auth, created_at.
 
+`chat_message`: id, role, content, created_at. `setting`: name, value.
+
 "Upcoming" is computed from day/month relative to today. Feb 29 birthdays fall on Feb 28 in non-leap years.
 
 ## Decisions made
@@ -137,7 +139,20 @@ Default labels: Family, Close friends, Friends, Work colleagues, School and univ
 - [x] Playwright: a seeded due reminder shows on the home screen; turning notifications on saves a subscription
 - [x] All suites pass
 
-## Phase 7 - Home-screen listening button
+## Phase 7 - Chat history and settings
+
+The conversation is kept in the database, so it survives closing the tab and is the same on every device. Voice messages are kept only as text.
+
+- [ ] `chat_message` table (role, content, created_at); `POST /chat` and `/chat/voice` save the user's message and the reply, and read the context from the database instead of the browser
+- [ ] The assistant gets the last 20 messages from the past 2 hours, so a correction like "no, Ana Silva" works but old conversations do not leak in
+- [ ] `GET /chat/history` returns the kept messages; the Assistant screen shows them, with a date between days
+- [ ] New conversation starts a fresh context without deleting history; Clear history deletes all messages, after confirmation
+- [ ] `setting` table with chat history days (default 30); a Settings screen to change it
+- [ ] The daily 09:00 check also deletes messages older than the setting
+- [ ] Tests: saving, context limits (20 messages, 2 hours, after New conversation), deletion after the set days, settings validation. Playwright: history stays after reload, New conversation, Clear history, changing the setting
+- [ ] All suites pass
+
+## Phase 8 - Home-screen listening button
 
 - [ ] `/listen` page starts recording on open; if the browser requires a tap, a large mic button starts it
 - [ ] Recording stops on tap, goes to `POST /chat/voice`, and the transcript and reply are shown
@@ -148,7 +163,7 @@ Default labels: Family, Close friends, Friends, Work colleagues, School and univ
 - [ ] Manual check on a real phone over Tailscale: one-tap listening and a received push notification, documented in HOW_IT_WORKS.md
 - [ ] All suites pass
 
-## Phase 8 - Integration and hand-off
+## Phase 9 - Integration and hand-off
 
 - [ ] Full Playwright run across all flows against a fresh database; defects fixed with a failing test first
 - [ ] `uv run pytest`, `npm test`, `npm run test:e2e` all pass
