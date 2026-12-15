@@ -962,12 +962,111 @@ button.small {
 
 .reminders ul {
   display: grid;
+  flex: 1;
   gap: 4px;
 }
 
-.notifications {
+.reminders .dismiss {
   display: grid;
-  gap: 10px;
-  justify-items: start;
-  padding-top: 8px;
+  flex: 0 0 32px;
+  place-items: center;
+  height: 32px;
+  min-height: 0;
+  margin: -5px -8px -5px 0;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border-radius: 50%;
+}
+
+.dismiss .icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.title-bar {
+  flex-wrap: wrap;
+}
+
+.title-note {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+}
+
+button.bell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px 8px 11px;
+  background: var(--surface);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  font-size: 0.88rem;
+}
+
+button.bell.on {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+button.bell.on .icon {
+  fill: currentColor;
+}
+
+button.bell.blocked,
+button.bell.unsupported {
+  color: var(--muted);
+}
+
+.bell .icon,
+.round .icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The next card, faded, with a button to show more */
+.more {
+  display: grid;
+  justify-items: center;
+  margin-top: -6px;
+}
+
+.peek {
+  justify-self: stretch;
+  max-height: 96px;
+  overflow: hidden;
+  opacity: 0.55;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.peek li {
+  list-style: none;
+}
+
+.more .round {
+  position: relative;
+  width: 48px;
+  margin-top: -30px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.new-label {
+  padding: 18px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }

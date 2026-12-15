@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError } from './api'
+import { Icon } from './Icon'
+
+export const BELL = 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0'
+const BELL_OFF = 'M6 16v-5a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8M10 20a2 2 0 0 0 4 0M4 4l16 16'
 
 type State = 'checking' | 'unsupported' | 'blocked' | 'off' | 'on'
 
@@ -11,7 +15,7 @@ function keyBytes(base64: string) {
   return Uint8Array.from(text, (char) => char.charCodeAt(0))
 }
 
-/** Turns birthday notifications on or off for this device. */
+/** A button that turns birthday notifications on or off for this device. */
 export function Notifications() {
   const [state, setState] = useState<State>('checking')
   const [error, setError] = useState('')
@@ -67,29 +71,33 @@ export function Notifications() {
 
   if (state === 'checking') return null
 
+  const unavailable = state === 'unsupported' || state === 'blocked'
+  const explain = () =>
+    setError(
+      state === 'blocked'
+        ? "Notifications are blocked. Allow them in your browser's site settings, then reload."
+        : 'This browser cannot show notifications. Reminders still appear on this screen.',
+    )
+
   return (
-    <section className="notifications" aria-label="Notifications">
-      {state === 'unsupported' && (
-        <p className="muted">This browser cannot show notifications. Reminders still appear here.</p>
+    <>
+      <button
+        className={`bell ${state}`}
+        aria-label={
+          state === 'on' ? 'Turn off notifications' : state === 'off' ? 'Turn on notifications' : 'Why notifications are off'
+        }
+        aria-pressed={state === 'on'}
+        title={state === 'on' ? 'Notifications are on for this device' : undefined}
+        onClick={unavailable ? explain : state === 'on' ? turnOff : turnOn}
+      >
+        <Icon d={state === 'on' ? BELL : unavailable ? BELL_OFF : BELL} />
+        {state === 'on' ? 'On' : state === 'off' ? 'Notify me' : 'Off'}
+      </button>
+      {error && (
+        <p className="title-note" role="alert">
+          {error}
+        </p>
       )}
-      {state === 'blocked' && (
-        <p className="muted">Notifications are blocked. Allow them in your browser's site settings to get reminders.</p>
-      )}
-      {state === 'off' && (
-        <>
-          <p className="muted">Get a notification on this device when a reminder is due.</p>
-          <button onClick={turnOn}>Turn on notifications</button>
-        </>
-      )}
-      {state === 'on' && (
-        <>
-          <p className="muted">Notifications are on for this device.</p>
-          <button className="small" onClick={turnOff}>
-            Turn off
-          </button>
-        </>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </section>
+    </>
   )
 }

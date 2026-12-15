@@ -11,6 +11,7 @@ from sqlalchemy import delete, select
 from app.config import settings
 from app.db import DbSession
 from app.models import PushSubscription
+from app.people import AfterChange  # reminders that were waiting for a device go out now
 
 log = logging.getLogger(__name__)
 
@@ -48,7 +49,7 @@ def public_key() -> dict[str, str]:
     return {"public_key": settings.vapid_public_key}
 
 
-@router.post("/subscriptions", status_code=204)
+@router.post("/subscriptions", status_code=204, dependencies=[AfterChange])
 def subscribe(data: SubscriptionIn, session: DbSession) -> None:
     require_keys()
     session.execute(delete(PushSubscription).where(PushSubscription.endpoint == data.endpoint))

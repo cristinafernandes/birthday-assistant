@@ -28,7 +28,7 @@ Every person has one label. Each label has a name and a colour, stored as `#rrgg
 
 ## Screens
 
-- **Upcoming** (`/`): everyone's next birthday over the coming year, soonest first. The nearest date is highlighted in one card, listing everyone who shares it. Later birthdays are grouped the same way, one card per date. People are shown with their initials on their label's colour.
+- **Upcoming** (`/`): everyone's next birthday over the coming year, soonest first. The nearest date is highlighted in one card, listing everyone who shares it. Later birthdays are grouped the same way, one card per date: 5 at first, then 5 more each time the down arrow under the faded next card is tapped. People are shown with their initials on their label's colour.
 - **Calendar** (`/calendar`): one month at a time. Days with birthdays take their label's colour, or are split between several. Tapping one lists its people. A birthday is not shown for years before the person was born.
 - **Assistant** (`/assistant`): a chat. Type, or tap the microphone, speak, and tap again to send.
 - **People** (`/people`): everyone by name, with a search that ignores case and accents.
@@ -51,7 +51,7 @@ Without `OPENROUTER_API_KEY` the assistant answers 503 and the rest of the app w
 
 ## Reminders
 
-A person's reminder applies from `reminder_days_before` days before their next birthday until the birthday itself (`app/reminders.py`). `GET /api/reminders/today` lists everyone whose reminder applies today, for the banner on Upcoming.
+A person's reminder applies from `reminder_days_before` days before their next birthday until the birthday itself (`app/reminders.py`). `GET /api/reminders/today` lists everyone whose reminder applies today, for the banner on Upcoming. The banner's × hides it on that device until the next day, or until a new reminder appears (`frontend/src/ReminderBanner.tsx`, in local storage).
 
 `reminders.check` sends each due reminder once per birthday, recording the day in `person.last_reminded_on`. It runs:
 - every day at `REMINDER_TIME` (default 09:00), with APScheduler inside the API process. If the laptop is asleep then, it runs once when it wakes;
@@ -62,7 +62,7 @@ A reminder that cannot be delivered to any device is tried again at the next che
 
 ## Notifications
 
-Web push (`app/push.py`): each device that taps **Turn on notifications** on Upcoming is saved in `push_subscription`, and every reminder goes to all of them. A device the push service reports as gone is removed. The service worker (`frontend/public/sw.js`) shows the notification and opens the app when it is tapped.
+Web push (`app/push.py`): each device that taps the bell button (**Notify me**) at the top of Upcoming is saved in `push_subscription`, and every reminder goes to all of them. A device the push service reports as gone is removed. Turning notifications on also runs the check, so reminders that were waiting for a device go out straight away. The service worker (`frontend/public/sw.js`) shows the notification and opens the app when it is tapped.
 
 Notifications need VAPID keys in `.env` (`uv run python -m app.vapid >> .env`). They pass through the browser maker's push service (Google for Chrome) encrypted: it sees that a notification was sent, not its text. The contact the app gives push services is a placeholder, not the user's.
 

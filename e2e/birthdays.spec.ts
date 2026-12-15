@@ -67,6 +67,30 @@ test('later birthdays on the same day are grouped under one date', async ({ page
   await expect(groups.nth(1).getByRole('link')).toHaveCount(1)
 })
 
+test('long lists show 5 days, then more on request', async ({ page }) => {
+  await seed(page, Array.from({ length: 19 }, (_, i) => ({ name: `Person ${i}`, ...birthdayIn(i + 1) })))
+  await page.goto('/')
+  const days = page.getByRole('list', { name: 'Later birthdays' }).getByTestId('date-group')
+  const more = page.getByRole('button', { name: 'Show more birthdays' })
+
+  await expect(days).toHaveCount(5)
+  await expect(days.last()).toContainText('Person 5')
+  await more.click()
+  await expect(days).toHaveCount(10)
+  await more.click()
+  await more.click()
+  await expect(days).toHaveCount(18) // everyone after the next birthday
+  await expect(more).toHaveCount(0)
+})
+
+test('short lists have no Show more', async ({ page }) => {
+  await seed(page, Array.from({ length: 6 }, (_, i) => ({ name: `Person ${i}`, ...birthdayIn(i + 1) })))
+  await page.goto('/')
+
+  await expect(page.getByRole('list', { name: 'Later birthdays' }).getByTestId('date-group')).toHaveCount(5)
+  await expect(page.getByRole('button', { name: 'Show more birthdays' })).toHaveCount(0)
+})
+
 test('people who share the next birthday are highlighted together', async ({ page }) => {
   await seed(page, [
     { name: 'Ana', ...birthdayIn(2) },

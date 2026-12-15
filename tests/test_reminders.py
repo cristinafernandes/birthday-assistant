@@ -380,3 +380,13 @@ def test_the_app_starts_and_stops_the_scheduler(monkeypatch):
     with TestClient(app):
         assert events == ["started"]
     assert events == ["started", "stopped"]
+
+
+def test_turning_notifications_on_sends_reminders_that_were_waiting(client, add_person, pushes, set_today):
+    set_today(2026, 5, 11)
+    add_person("Ana", 12, 5)  # due today, but no device to send it to yet
+    assert pushes.received == []
+
+    pushes.new_device(client, "phone")
+
+    assert [n["title"] for _, n in pushes.received] == ["Ana's birthday is tomorrow"]

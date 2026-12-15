@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react'
 import { api, ApiError, type LabelWithCount, type SavedColor } from '../api'
 import { ConfirmDialog } from '../ConfirmDialog'
+import { Icon } from '../Icon'
 import { ColorPicker, LabelTag } from '../labels'
 import { LoadFailed } from '../LoadFailed'
 import { useLoad } from '../useLoad'
@@ -130,9 +131,11 @@ interface NewLabelProps {
   colors: SavedColor[]
   taken: string[]
   onCreated: () => void
+  onColorsChange: () => void
+  onCancel: () => void
 }
 
-function NewLabel({ colors, taken, onCreated }: NewLabelProps) {
+function NewLabel({ colors, taken, onCreated, onColorsChange, onCancel }: NewLabelProps) {
   const [name, setName] = useState('')
   const [color, setColor] = useState<string>()
   const [error, setError] = useState('')
@@ -144,8 +147,6 @@ function NewLabel({ colors, taken, onCreated }: NewLabelProps) {
     setError('')
     try {
       await api.addLabel({ name, color })
-      setName('')
-      setColor(undefined)
       onCreated()
     } catch (failure) {
       setError(errorText(failure))
@@ -153,11 +154,11 @@ function NewLabel({ colors, taken, onCreated }: NewLabelProps) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form className="new-label" onSubmit={submit}>
       <h2>New label</h2>
       <label>
         Label name
-        <input maxLength={30} autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} />
+        <input autoFocus maxLength={30} autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} />
       </label>
       <ColorPicker
         legend="Colour"
@@ -165,16 +166,22 @@ function NewLabel({ colors, taken, onCreated }: NewLabelProps) {
         colors={colors}
         taken={taken}
         onChange={setColor}
-        onColorsChange={onCreated}
+        onColorsChange={onColorsChange}
       />
       {error && <p role="alert">{error}</p>}
-      <button className="primary">Create label</button>
+      <div className="actions">
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+        <button className="primary">Save label</button>
+      </div>
     </form>
   )
 }
 
 export function Labels() {
   const { data, failed, reload } = useLoad(useCallback(() => Promise.all([api.labels(), api.colors()]), []))
+  const [creating, setCreating] = useState(false)
 
   if (failed) return <LoadFailed />
   if (!data) return null
@@ -183,8 +190,27 @@ export function Labels() {
 
   return (
     <>
-      <h1>Labels</h1>
-      <NewLabel colors={colors} taken={labels.map((label) => label.color)} onCreated={reload} />
+      <div className="title-bar">
+        <h1>Labels</h1>
+        {!creating && (
+          <button className="bell" onClick={() => setCreating(true)}>
+            <Icon d="M12 5v14M5 12h14" />
+            Create label
+          </button>
+        )}
+      </div>
+      {creating && (
+        <NewLabel
+          colors={colors}
+          taken={labels.map((label) => label.color)}
+          onCreated={() => {
+            setCreating(false)
+            reload()
+          }}
+          onColorsChange={reload}
+          onCancel={() => setCreating(false)}
+        />
+      )}
       <h2>Your labels</h2>
       <p className="muted">Tap a label to rename, recolour or remove it.</p>
       <ul className="rows" aria-label="Labels">

@@ -18,6 +18,48 @@ test('due reminders show on the Upcoming screen', async ({ page }) => {
   await expect(reminders).toHaveText(["Rui's birthday is today", "Ana's birthday is tomorrow"])
 })
 
+test('the banner can be hidden for the rest of the day', async ({ page }) => {
+  await seed(page, [{ name: 'Ana', ...birthdayIn(1) }])
+  await page.goto('/')
+  const banner = page.getByRole('region', { name: 'Reminders' })
+
+  await banner.getByRole('button', { name: 'Hide reminders for today' }).click()
+  await expect(banner).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('link', { name: /^Ana/ })).toBeVisible()
+  await expect(banner).toHaveCount(0)
+})
+
+test('a hidden banner comes back the next day', async ({ page }) => {
+  await seed(page, [{ name: 'Ana', ...birthdayIn(1) }])
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Hide reminders for today' }).click()
+
+  // Make the dismissal look like it happened yesterday.
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('reminders-dismissed')!)
+    localStorage.setItem('reminders-dismissed', JSON.stringify({ ...saved, day: '2000-01-01' }))
+  })
+  await page.reload()
+
+  await expect(page.getByRole('region', { name: 'Reminders' })).toContainText("Ana's birthday is tomorrow")
+})
+
+test('a hidden banner comes back the same day when a new reminder appears', async ({ page }) => {
+  await seed(page, [{ name: 'Ana', ...birthdayIn(1) }])
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Hide reminders for today' }).click()
+
+  await page.request.post('/api/people', {
+    headers: { Authorization: 'Bearer e2e-passcode' },
+    data: { name: 'Rui', ...birthdayIn(0) },
+  })
+  await page.reload()
+
+  const reminders = page.getByRole('region', { name: 'Reminders' }).getByRole('listitem')
+  await expect(reminders).toHaveText(["Rui's birthday is today", "Ana's birthday is tomorrow"])
+})
+
 test('without due reminders there is no banner', async ({ page }) => {
   await seed(page, [{ name: 'Eva', ...birthdayIn(5) }])
   await page.goto('/')
@@ -29,10 +71,8 @@ test('without due reminders there is no banner', async ({ page }) => {
 test('with notifications on, adding someone whose reminder is due sends a notification', async ({ page }) => {
   await seed(page)
   await page.goto('/')
-  const notifications = page.getByRole('region', { name: 'Notifications' })
-
-  await notifications.getByRole('button', { name: 'Turn on notifications' }).click()
-  await expect(notifications).toContainText('Notifications are on for this device.')
+  await page.getByRole('button', { name: 'Turn on notifications' }).click()
+  await expect(page.getByRole('button', { name: 'Turn off notifications' })).toHaveAttribute('aria-pressed', 'true')
   const before = await pushesReceived(page)
 
   const tomorrow = birthdayIn(1)
@@ -49,15 +89,28 @@ test('with notifications on, adding someone whose reminder is due sends a notifi
 test('notifications stay on after reloading, and can be turned off', async ({ page }) => {
   await seed(page)
   await page.goto('/')
-  const notifications = page.getByRole('region', { name: 'Notifications' })
-  await notifications.getByRole('button', { name: 'Turn on notifications' }).click()
-  await expect(notifications).toContainText('Notifications are on for this device.')
+  const on = page.getByRole('button', { name: 'Turn off notifications' })
+  const off = page.getByRole('button', { name: 'Turn on notifications' })
+  await off.click()
+  await expect(on).toHaveText('On')
 
   await page.reload()
-  await expect(notifications).toContainText('Notifications are on for this device.')
+  await expect(on).toHaveText('On')
 
-  await notifications.getByRole('button', { name: 'Turn off' }).click()
-  await expect(notifications.getByRole('button', { name: 'Turn on notifications' })).toBeVisible()
+  await on.click()
+  await expect(off).toHaveText('Notify me')
   await page.reload()
-  await expect(notifications.getByRole('button', { name: 'Turn on notifications' })).toBeVisible()
+  await expect(off).toHaveText('Notify me')
+})
+
+test('the notifications button is at the top, next to the title', async ({ page }) => {
+  await seed(page, Array.from({ length: 12 }, (_, i) => ({ name: `Person ${i}`, ...birthdayIn(i + 2) })))
+  await page.goto('/')
+
+  const button = page.getByRole('button', { name: 'Turn on notifications' })
+  await expect(button).toBeInViewport()
+  const title = await page.getByRole('heading', { name: 'Upcoming' }).boundingBox()
+  const box = await button.boundingBox()
+  expect(Math.abs(box!.y + box!.height / 2 - (title!.y + title!.height / 2))).toBeLessThan(12)
+  expect(box!.x).toBeGreaterThan(title!.x + title!.width)
 })

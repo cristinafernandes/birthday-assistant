@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type UpcomingPerson } from '../api'
 import { Avatar } from '../Avatar'
@@ -7,9 +7,11 @@ import { Icon } from '../Icon'
 import { LabelTag } from '../labels'
 import { LoadFailed } from '../LoadFailed'
 import { Notifications } from '../Notifications'
+import { ReminderBanner } from '../ReminderBanner'
 import { useLoad } from '../useLoad'
 
-const BELL = 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0'
+const PAGE = 5 // date cards shown at first, and added by Show more
+const DOWN = 'M12 5v14M6 13l6 6 6-6'
 
 const ageText = ({ turning }: UpcomingPerson) => (turning === null ? '' : `turns ${turning}`)
 
@@ -24,6 +26,32 @@ function groupByDate(people: UpcomingPerson[]) {
   return groups
 }
 
+function DayCard({ group }: { group: UpcomingPerson[] }) {
+  return (
+    <li className="date-group" data-testid="date-group">
+      <div className="date-head">
+        <h2>{shortDate(group[0].next_birthday)}</h2>
+        <span className="muted">{countdown(group[0].days_until)}</span>
+      </div>
+      <ul>
+        {group.map((person) => (
+          <li key={person.id}>
+            <Link className="row" to={`/people/${person.id}`}>
+              <Avatar person={person} />
+              <span className="row-main">
+                <span className="row-name">{person.name}</span>
+                <span className="muted">
+                  <LabelTag label={person.label} /> {ageText(person)}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </li>
+  )
+}
+
 function HeroCountdown({ days }: { days: number }) {
   if (days < 2) return <p className="hero-when">{countdown(days)}</p>
   return (
@@ -34,6 +62,7 @@ function HeroCountdown({ days }: { days: number }) {
 }
 
 export function Upcoming() {
+  const [shown, setShown] = useState(PAGE)
   const { data, failed } = useLoad(useCallback(() => Promise.all([api.upcoming(), api.reminders()]), []))
 
   if (failed) return <LoadFailed />
@@ -43,23 +72,15 @@ export function Upcoming() {
 
   // Everyone whose birthday is the soonest one shares the highlighted card.
   const next = people.filter((person) => person.days_until === people[0].days_until)
-  const later = people.slice(next.length)
+  const later = groupByDate(people.slice(next.length))
 
   return (
     <>
-      <h1>Upcoming</h1>
-      {reminders.length > 0 && (
-        <section className="reminders" aria-label="Reminders">
-          <Icon d={BELL} />
-          <ul>
-            {reminders.map((person) => (
-              <li key={person.id}>
-                {person.name}'s birthday is {countdown(person.days_until).toLowerCase()}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="title-bar">
+        <h1>Upcoming</h1>
+        <Notifications />
+      </div>
+      <ReminderBanner reminders={reminders} />
       {people.length === 0 && (
         <div className="empty">
           <p>No birthdays saved yet.</p>
@@ -91,31 +112,20 @@ export function Upcoming() {
         </section>
       )}
       <ul className="day-cards" aria-label="Later birthdays">
-        {groupByDate(later).map((group) => (
-          <li key={group[0].next_birthday} className="date-group" data-testid="date-group">
-            <div className="date-head">
-              <h2>{shortDate(group[0].next_birthday)}</h2>
-              <span className="muted">{countdown(group[0].days_until)}</span>
-            </div>
-            <ul>
-              {group.map((person) => (
-                <li key={person.id}>
-                  <Link className="row" to={`/people/${person.id}`}>
-                    <Avatar person={person} />
-                    <span className="row-main">
-                      <span className="row-name">{person.name}</span>
-                      <span className="muted">
-                        <LabelTag label={person.label} /> {ageText(person)}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </li>
+        {later.slice(0, shown).map((group) => (
+          <DayCard key={group[0].next_birthday} group={group} />
         ))}
       </ul>
-      <Notifications />
+      {later.length > shown && (
+        <div className="more">
+          <div className="peek" aria-hidden="true" inert>
+            <DayCard group={later[shown]} />
+          </div>
+          <button className="round" aria-label="Show more birthdays" onClick={() => setShown(shown + PAGE)}>
+            <Icon d={DOWN} />
+          </button>
+        </div>
+      )}
     </>
   )
 }
