@@ -153,7 +153,7 @@ test('the navigation fits on a narrow phone', async ({ page }) => {
   await page.goto('/people/new')
 
   const nav = page.getByRole('navigation', { name: 'Main' })
-  for (const name of ['Upcoming', 'Calendar', 'People', 'Add birthday']) {
+  for (const name of ['Upcoming', 'Calendar', 'Assistant', 'People', 'Add birthday']) {
     await expect(nav.getByRole('link', { name })).toBeInViewport({ ratio: 1 })
   }
 })

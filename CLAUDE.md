@@ -40,6 +40,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - Backend, one test: `uv run pytest tests/test_x.py::test_name`
   - Frontend, all: `npm test`; one file: `npm test -- src/App.test.tsx` (path relative to `frontend/`)
   - E2E, all: `npm run test:e2e`; one file: `npx playwright test e2e/foo.spec.ts`
+  - Live assistant check (calls OpenRouter, only when the user asks): `uv run pytest -m live`
 
 ### End-to-end tests 
 - For any new user-facing flow, add a Playwright test in `e2e/`. 

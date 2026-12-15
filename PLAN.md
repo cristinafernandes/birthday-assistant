@@ -110,18 +110,18 @@ Default labels: Family, Close friends, Friends, Work colleagues, School and univ
 
 ## Phase 5 - Assistant agent
 
-- [ ] Agent tools: `add_person`, `update_person`, `find_people` (by name), `list_upcoming`, `delete_person`. The LLM chooses which to call; the backend executes them against the DB
-- [ ] `POST /chat` takes a message plus short conversation history and returns the reply
-- [ ] Ambiguity handled by the model asking a follow-up question (e.g. two people named Ana)
-- [ ] The assistant asks for confirmation before deleting anyone
-- [ ] OpenRouter API key and model name read from `.env`; `data_collection: "deny"` on every request (asserted in a test)
-- [ ] Tests stub the LLM at the HTTP boundary: a scripted tool call results in the correct DB change or query result; the real tools are exercised
-- [ ] One optional live test against OpenRouter, run only when explicitly requested
-- [ ] `POST /chat/voice` accepts an audio upload, transcribes it locally with faster-whisper, and runs it through the agent
-- [ ] Transcription tested with a short committed audio fixture
-- [ ] Chat screen in the app with text input and a record button
-- [ ] Playwright: chat adds a birthday that then appears in the upcoming list (LLM stubbed in e2e mode)
-- [ ] All suites pass
+- [x] Agent tools: `add_person`, `update_person`, `find_people` (by name), `list_upcoming`, `delete_person`. The LLM chooses which to call; the backend executes them against the DB
+- [x] `POST /chat` takes a message plus short conversation history and returns the reply
+- [x] Ambiguity handled by the model asking a follow-up question (e.g. two people named Ana)
+- [x] The assistant asks for confirmation before deleting anyone
+- [x] OpenRouter API key and model name read from `.env`; `data_collection: "deny"` on every request (asserted in a test)
+- [x] Tests stub the LLM at the HTTP boundary: a scripted tool call results in the correct DB change or query result; the real tools are exercised
+- [x] One optional live test against OpenRouter, run only when explicitly requested
+- [x] `POST /chat/voice` accepts an audio upload, transcribes it locally with faster-whisper, and runs it through the agent
+- [x] Transcription tested with a short committed audio fixture
+- [x] Chat screen in the app with text input and a record button
+- [x] Playwright: chat adds a birthday that then appears in the upcoming list (LLM stubbed in e2e mode)
+- [x] All suites pass
 
 ## Phase 6 - Reminders and web push
 

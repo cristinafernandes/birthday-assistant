@@ -1,6 +1,6 @@
 # How it works
 
-Current state: phases 1-4 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar. The assistant and reminder delivery are not built yet.
+Current state: phases 1-5 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminder delivery is not built yet.
 
 ## Parts
 
@@ -30,11 +30,24 @@ Every person has one label. Each label has a name and a colour, stored as `#rrgg
 
 - **Upcoming** (`/`): everyone's next birthday over the coming year, soonest first. The nearest date is highlighted in one card, listing everyone who shares it. Later birthdays are grouped the same way, one card per date. People are shown with their initials on their label's colour.
 - **Calendar** (`/calendar`): one month at a time. Days with birthdays take their label's colour, or are split between several. Tapping one lists its people. A birthday is not shown for years before the person was born.
+- **Assistant** (`/assistant`): a chat. Type, or tap the microphone, speak, and tap again to send.
 - **People** (`/people`): everyone by name, with a search that ignores case and accents.
 - **Add and edit** (`/people/new`, `/people/{id}`): one shared form that checks input before saving. The date can be typed as one run of digits (`12051990`): the cursor moves from day to month to year by itself. Deleting asks for confirmation.
 - **Labels** (`/labels`, linked from Calendar and People): create, rename, recolour and remove labels. Renaming or removing one that people have first warns how many are affected; otherwise it happens straight away.
 
 Light and dark follow the device setting.
+
+## Assistant
+
+`POST /api/chat` takes the conversation so far (`{"messages": [{"role": "user", "content": "..."}]}`) and returns `{"reply": "..."}`. The browser keeps the conversation for as long as the tab is open; only the last 20 messages are sent.
+
+`app/agent.py` sends the conversation to a language model through OpenRouter (model in `OPENROUTER_MODEL`, default `anthropic/claude-haiku-5.5`), with five tools: `find_people`, `list_upcoming`, `add_person`, `update_person` and `delete_person`. The model chooses which to call; the backend runs them against the database with the same validation as the API, and sends back the result or the error so the model can explain or retry. This repeats until the model answers in words, at most 8 times. The instructions tell it to ask when unsure and to confirm before deleting.
+
+Every request asks OpenRouter to use only providers that do not keep or train on the data (`provider.data_collection: "deny"`). What leaves the laptop: the typed or transcribed messages, today's date, the label names, and the details of the people the model looks up.
+
+`POST /api/chat/voice` takes a recording (`audio`) and the earlier messages (`history`, JSON). `app/transcribe.py` turns it into text on this machine with faster-whisper (model in `WHISPER_MODEL`, default `small`, downloaded once on first use); the audio never leaves the laptop. Silence gets "I didn't catch that" without calling the model.
+
+Without `OPENROUTER_API_KEY` the assistant answers 503 and the rest of the app works as usual.
 
 ## Configuration
 
@@ -44,4 +57,5 @@ Light and dark follow the device setting.
 
 - **pytest:** wipes and migrates `birthdays_test` at the start of each run, and empties its tables before each test.
 - **Vitest:** component tests next to the code in `frontend/src/`.
+- **Assistant:** pytest replaces OpenRouter with scripted answers through the `openai` client's HTTP layer (`tests/test_chat.py`); Playwright uses `e2e/helpers/fake_openrouter.py`, which understands a few fixed phrases. Neither calls the real service. `uv run pytest -m live` runs one test against the real OpenRouter with made-up data, only when asked. Voice tests run the real speech-to-text on `tests/fixtures/add-ana.wav`, which Playwright also plays as the browser's microphone.
 - **Playwright:** builds the frontend and serves it on 5174 with its own backend on 8011, so it does not disturb running dev servers. `e2e/helpers/seed.ts` sets up data through the API. Uses a phone-sized screen.

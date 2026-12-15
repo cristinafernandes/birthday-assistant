@@ -16,6 +16,11 @@ export interface SavedColor {
   hex: string
 }
 
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
 export interface PersonInput {
   name: string
   birth_day: number
@@ -43,11 +48,10 @@ const PASSCODE_KEY = 'passcode'
 export const isLoggedIn = () => localStorage.getItem(PASSCODE_KEY) !== null
 
 function send(method: string, path: string, passcode: string, body?: unknown) {
-  return fetch(`/api${path}`, {
-    method,
-    headers: { Authorization: `Bearer ${passcode}`, 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  const headers: Record<string, string> = { Authorization: `Bearer ${passcode}` }
+  if (body instanceof FormData) return fetch(`/api${path}`, { method, headers, body })
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  return fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
 }
 
 /** Saves the passcode on this device if the backend accepts it. */
@@ -95,6 +99,14 @@ export const api = {
   updateLabel: (id: number, changes: Partial<LabelInput>): Promise<Label> =>
     call('PATCH', `/labels/${id}`, changes),
   removeLabel: (id: number): Promise<void> => call('DELETE', `/labels/${id}`),
+
+  chat: (messages: ChatMessage[]): Promise<{ reply: string }> => call('POST', '/chat', { messages }),
+  chatByVoice: (audio: Blob, history: ChatMessage[]): Promise<{ transcript: string; reply: string }> => {
+    const form = new FormData()
+    form.append('audio', audio, 'message')
+    form.append('history', JSON.stringify(history))
+    return call('POST', '/chat/voice', form)
+  },
 
   colors: (): Promise<SavedColor[]> => call('GET', '/colors'),
   addColor: (hex: string): Promise<SavedColor> => call('POST', '/colors', { hex }),

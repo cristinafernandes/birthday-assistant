@@ -7,7 +7,7 @@ Saves birthdays, reminds you of upcoming ones, and answers questions about them.
 Requires Docker, uv and Node.
 
 ```
-cp .env.example .env    # then set APP_PASSCODE
+cp .env.example .env    # then set APP_PASSCODE, and OPENROUTER_API_KEY for the assistant
 uv sync
 npm install
 npx playwright install chromium
@@ -30,4 +30,7 @@ Open http://localhost:5173.
 uv run pytest
 npm test
 npm run test:e2e
+uv run pytest -m live   # optional: one real call to OpenRouter
 ```
+
+The first spoken message downloads the speech-to-text model (about 500 MB).

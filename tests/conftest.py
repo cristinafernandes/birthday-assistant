@@ -3,6 +3,9 @@ import os
 # Set before importing the app so tests can never touch the real database.
 os.environ["DATABASE_URL"] = "postgresql+psycopg://birthdays:birthdays@localhost:5432/birthdays_test"
 os.environ["APP_PASSCODE"] = "test-passcode"
+os.environ["OPENROUTER_API_KEY"] = "test-key"
+os.environ["OPENROUTER_BASE_URL"] = "https://llm.test/v1"  # never the real service; see tests/test_chat.py
+os.environ["WHISPER_MODEL"] = "base"  # smaller and quicker to download than the default
 
 from datetime import date
 

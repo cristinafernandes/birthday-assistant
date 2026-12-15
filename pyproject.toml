@@ -4,10 +4,13 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "av<19",
     "fastapi>=0.167.0",
+    "faster-whisper>=1.2.1",
     "openai>=3.66.0",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.34",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
 ]
@@ -17,6 +20,8 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not live'"
+markers = ["live: calls the real OpenRouter API; run only on request with `uv run pytest -m live`"]
 pythonpath = ["."]
 
 [dependency-groups]

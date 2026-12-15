@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { seed, signIn } from './helpers/seed'
 
-for (const path of ['/', '/calendar', '/people', '/people/new', '/labels']) {
+for (const path of ['/', '/calendar', '/assistant', '/people', '/people/new', '/labels']) {
   test(`${path} fits on a narrow phone`, async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 8, 9)) // September, the longest month name
     await page.setViewportSize({ width: 320, height: 640 })

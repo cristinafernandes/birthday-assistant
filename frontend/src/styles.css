@@ -116,15 +116,16 @@ nav a {
   gap: 2px;
   padding: 7px 2px 6px;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 550;
+  white-space: nowrap;
   border-radius: 21px;
   transition:
     background 0.2s,
     color 0.2s;
 }
 
-nav svg {
+nav .icon {
   width: 23px;
   height: 23px;
   fill: none;
@@ -154,7 +155,7 @@ nav a.add {
   border-radius: 50%;
 }
 
-nav a.add svg {
+nav a.add .icon {
   width: 26px;
   height: 26px;
   stroke-width: 2;
@@ -811,4 +812,126 @@ button.row:active {
 .calendar button[aria-pressed='true'] {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+/* Assistant */
+
+.title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+button.small {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.chat {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.chat:empty {
+  display: none;
+}
+
+.chat li {
+  max-width: 85%;
+  padding: 11px 15px;
+  border-radius: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat .user {
+  justify-self: end;
+  color: var(--on-primary);
+  background: var(--primary);
+  border-bottom-right-radius: 6px;
+}
+
+.chat .assistant {
+  justify-self: start;
+  background: var(--surface);
+  border-bottom-left-radius: 6px;
+  box-shadow: var(--shadow);
+}
+
+.chat .thinking {
+  color: var(--muted);
+}
+
+.composer {
+  position: sticky;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 8px;
+}
+
+.composer form {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  background: var(--surface);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+.composer input {
+  min-height: 48px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.composer input:focus {
+  box-shadow: none;
+}
+
+.round {
+  display: grid;
+  flex: 0 0 48px;
+  place-items: center;
+  height: 48px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.round .icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.round.recording {
+  color: #fff;
+  background: var(--danger);
+}
+
+.round.recording .icon {
+  fill: currentColor;
+}
+
+.recording[role='status'] {
+  justify-self: center;
+  padding: 6px 14px;
+  background: var(--surface);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.composer [role='alert'] {
+  padding: 0 8px;
 }
