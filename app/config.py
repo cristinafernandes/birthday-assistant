@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     # Speech-to-text runs on this machine; the model is downloaded once on first use.
     whisper_model: str = "small"
 
+    # The built app, served by the API when it exists (`npm run build`).
+    frontend_dist: str = "frontend/dist"
+
     # Reminders are checked every day at this time (24-hour clock, this machine's time zone).
     reminder_time: str = Field(default="09:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
 

@@ -1,10 +1,13 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI
 from sqlalchemy import text
 
 from app import app_settings, chat, colors, labels, people, push, reminders
 from app.auth import require_passcode
+from app.config import settings
+from app.frontend import add_frontend
 from app.db import DbSession
 
 
@@ -38,3 +41,4 @@ private.include_router(app_settings.router)
 
 app.include_router(public)
 app.include_router(private)
+add_frontend(app, Path(settings.frontend_dist))  # last, so the API comes first

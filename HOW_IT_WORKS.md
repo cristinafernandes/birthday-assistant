@@ -1,13 +1,14 @@
 # How it works
 
-Current state: phases 1-7 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. Opening the app from the phone's home screen with one tap to talk (phase 7) is not built yet.
+Current state: phases 1-8 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. It can be installed on a phone's home screen, with a Talk shortcut that opens straight into listening.
 
 ## Parts
 
 - **Database:** Postgres 17 in Docker, reachable only from this machine. It holds three databases: `birthdays` (real data), `birthdays_test` (pytest) and `birthdays_e2e` (Playwright). `docker/init.sql` creates the last two when the volume is first created.
 - **Backend:** FastAPI in `app/`, on port 8010. All routes are under `/api`. `GET /api/health` checks that the API can reach the database.
 - **Migrations:** Alembic, using the same database address as the app.
-- **Frontend:** React + Vite in `frontend/`, on port 5173. In development, Vite forwards `/api` requests to the backend.
+- **Frontend:** React + Vite in `frontend/`, on port 5173. In development, Vite forwards `/api` requests to the backend. Once built (`npm run build`), the backend also serves it (`app/frontend.py`): files as they are, and the app for every other address that is not under `/api`, so one address serves everything.
+- **Phone access:** Tailscale (`tailscale serve`) gives the laptop a private HTTPS address that only devices signed in to the same Tailscale account can open. The passcode still applies.
 
 ## Passcode
 
@@ -30,6 +31,7 @@ Every person has one label. Each label has a name and a colour, stored as `#rrgg
 
 - **Upcoming** (`/`): everyone's next birthday over the coming year, soonest first. The nearest date is highlighted in one card, listing everyone who shares it. Later birthdays are grouped the same way, one card per date: 5 at first, then 5 more each time the down arrow under the faded next card is tapped. People are shown with their initials on their label's colour.
 - **Calendar** (`/calendar`): one month at a time. Days with birthdays take their label's colour, or are split between several. Tapping one lists its people. A birthday is not shown for years before the person was born.
+- **Talk** (`/listen`): starts recording as soon as it opens, sends when tapped, and shows what was heard and the reply. The manifest's Talk shortcut opens it; it falls back to a button if recording cannot start, and to typing if the microphone is blocked.
 - **Assistant** (`/assistant`): a chat. Type, or tap the microphone, speak, and tap again to send.
 - **People** (`/people`): everyone by name, with a search that ignores case and accents.
 - **Add and edit** (`/people/new`, `/people/{id}`): one shared form that checks input before saving. The date can be typed as one run of digits (`12051990`): the cursor moves from day to month to year by itself. Deleting asks for confirmation.
@@ -69,7 +71,7 @@ Web push (`app/push.py`): each device that taps the bell button (**Notify me**) 
 
 Notifications need VAPID keys in `.env` (`uv run python -m app.vapid >> .env`). They pass through the browser maker's push service (Google for Chrome) encrypted: it sees that a notification was sent, not its text. The contact the app gives push services is a placeholder, not the user's.
 
-A phone only allows notifications on an HTTPS address, so they work on the laptop now and on the phone once it reaches the app over Tailscale (phase 7).
+A phone only allows notifications on an HTTPS address, so on the phone they need the Tailscale address.
 
 ## Settings
 

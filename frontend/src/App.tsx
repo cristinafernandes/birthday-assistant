@@ -6,6 +6,7 @@ import { Assistant } from './screens/Assistant'
 import { Calendar } from './screens/Calendar'
 import { EditPerson } from './screens/EditPerson'
 import { Labels } from './screens/Labels'
+import { Listen } from './screens/Listen'
 import { NewPerson } from './screens/NewPerson'
 import { Passcode } from './screens/Passcode'
 import { People } from './screens/People'
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/" element={<Upcoming />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/assistant" element={<Assistant />} />
+          <Route path="/listen" element={<Listen />} />
           <Route path="/labels" element={<Labels />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/people" element={<People />} />

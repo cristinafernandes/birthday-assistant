@@ -154,12 +154,12 @@ The conversation is kept in the database, so it survives closing the tab and is 
 
 ## Phase 8 - Home-screen listening button
 
-- [ ] `/listen` page starts recording on open; if the browser requires a tap, a large mic button starts it
-- [ ] Recording stops on tap, goes to `POST /chat/voice`, and the transcript and reply are shown
-- [ ] Microphone permission denied shows a clear message with a link to the text chat
-- [ ] Manifest lets the app be installed to the home screen, with a "Talk to assistant" icon or shortcut opening `/listen`
-- [ ] Playwright with a fake microphone: open `/listen`, record, see the reply; permission denied
-- [ ] FastAPI serves the built frontend; Tailscale setup steps in README
+- [x] `/listen` page starts recording on open; if the browser requires a tap, a large mic button starts it
+- [x] Recording stops on tap, goes to `POST /chat/voice`, and the transcript and reply are shown
+- [x] Microphone permission denied shows a clear message with a link to the text chat
+- [x] Manifest lets the app be installed to the home screen, with a "Talk to assistant" icon or shortcut opening `/listen`
+- [x] Playwright with a fake microphone: open `/listen`, record, see the reply; permission denied
+- [x] FastAPI serves the built frontend; Tailscale setup steps in README
 - [ ] Manual check on a real phone over Tailscale: one-tap listening and a received push notification, documented in HOW_IT_WORKS.md
 - [ ] All suites pass
 

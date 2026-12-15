@@ -1096,3 +1096,62 @@ button.bell.unsupported {
   font-size: 0.8rem;
   font-weight: 550;
 }
+
+/* Talk (the home-screen shortcut) */
+
+.listen {
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+  padding-top: 8vh;
+  text-align: center;
+}
+
+.listen .chat {
+  justify-self: stretch;
+  text-align: left;
+}
+
+button.talk {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  padding: 0;
+  color: var(--on-primary);
+  background: var(--primary);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+}
+
+button.talk .icon {
+  width: 52px;
+  height: 52px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button.talk.recording {
+  color: #fff;
+  background: var(--danger);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+button.talk.recording .icon {
+  fill: currentColor;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 18px light-dark(rgb(178 63 76 / 0.15), rgb(245 163 173 / 0.15));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.talk.recording {
+    animation: none;
+  }
+}
