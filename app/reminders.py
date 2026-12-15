@@ -1,4 +1,6 @@
-"""Reminders: checked every morning, when the app starts, and after a birthday is added or changed."""
+"""Reminders: checked every morning, when the app starts, and after a birthday is added or changed.
+
+The morning job also tidies the chat history (see `daily`)."""
 
 import logging
 import threading
@@ -72,11 +74,19 @@ def check(today: date | None = None) -> None:
                 session.commit()
 
 
+def daily() -> None:
+    """The morning job: send due reminders and delete chat messages older than the setting."""
+    from app.chat import delete_old_messages
+
+    check()
+    delete_old_messages()
+
+
 def start_scheduler() -> BackgroundScheduler:
     hour, minute = (int(part) for part in settings.reminder_time.split(":"))
     scheduler = BackgroundScheduler()
-    # If the laptop is asleep at that time, the check runs once when it wakes.
-    scheduler.add_job(check, "cron", hour=hour, minute=minute, misfire_grace_time=None, coalesce=True)
-    scheduler.add_job(check)  # once now, to catch up on anything missed while the app was off
+    # If the laptop is asleep at that time, the job runs once when it wakes.
+    scheduler.add_job(daily, "cron", hour=hour, minute=minute, misfire_grace_time=None, coalesce=True)
+    scheduler.add_job(daily)  # once now, to catch up on anything missed while the app was off
     scheduler.start()
     return scheduler

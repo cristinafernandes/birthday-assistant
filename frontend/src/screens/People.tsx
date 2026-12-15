@@ -52,9 +52,14 @@ export function People() {
       {found.length === 0 && (
         <p className="empty">{people.length === 0 ? 'No birthdays saved yet.' : 'Nobody by that name.'}</p>
       )}
-      <Link className="text-link" to="/labels">
-        Manage labels
-      </Link>
+      <div className="footer-links">
+        <Link className="text-link" to="/labels">
+          Manage labels
+        </Link>
+        <Link className="text-link" to="/settings">
+          Settings
+        </Link>
+      </div>
     </>
   )
 }

@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, Depends, FastAPI
 from sqlalchemy import text
 
-from app import chat, colors, labels, people, push, reminders
+from app import app_settings, chat, colors, labels, people, push, reminders
 from app.auth import require_passcode
 from app.db import DbSession
 
@@ -34,6 +34,7 @@ private.include_router(labels.router)
 private.include_router(people.router)
 private.include_router(push.router)
 private.include_router(reminders.router)
+private.include_router(app_settings.router)
 
 app.include_router(public)
 app.include_router(private)

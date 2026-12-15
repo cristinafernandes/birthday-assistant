@@ -28,9 +28,11 @@ interface SeedPerson {
 // The pretend device that fakePushService subscribes, sending to e2e/helpers/fake_services.py.
 export const PUSH_ENDPOINT = 'http://127.0.0.1:8012/push/e2e'
 
-/** Resets the e2e database to the default labels and colours, and these people. */
+/** Resets the e2e database to the default labels, colours and settings, no chat history, and these people. */
 export async function seed(page: Page, people: SeedPerson[] = []) {
   await page.request.delete('/api/push/subscriptions', { headers, data: { endpoint: PUSH_ENDPOINT } })
+  await page.request.delete('/api/chat/history', { headers })
+  await page.request.patch('/api/settings', { headers, data: { chat_history_days: 30 } })
   const existing = await page.request.get('/api/people', { headers })
   for (const { id } of await existing.json()) {
     await page.request.delete(`/api/people/${id}`, { headers })

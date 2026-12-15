@@ -8,8 +8,11 @@ from pathlib import Path
 import httpx2
 import pytest
 
+from sqlalchemy import text as sql
+
 from app import agent
 from app.config import settings
+from app.db import engine
 
 
 
@@ -63,10 +66,25 @@ def tool_result(route, n: int) -> dict:
     return json.loads(sent(route, n)["messages"][-1]["content"])
 
 
-def ask(client, *messages: str):
-    roles = ["user", "assistant"]
-    history = [{"role": roles[i % 2], "content": m} for i, m in enumerate(messages)]
-    return client.post("/api/chat", json={"messages": history})
+def ask(client, message: str):
+    return client.post("/api/chat", json={"message": message})
+
+
+def keep(*messages: tuple[str, str], hours_ago: float = 0):
+    """Puts earlier messages in the history, as (role, content), oldest first."""
+    with engine.begin() as connection:
+        for n, (role, content) in enumerate(messages):
+            connection.execute(
+                sql(
+                    "INSERT INTO chat_message (role, content, created_at) "
+                    "VALUES (:role, :content, now() - make_interval(secs => :seconds))"
+                ),
+                {"role": role, "content": content, "seconds": hours_ago * 3600 + len(messages) - n},
+            )
+
+
+def history(client) -> list[tuple[str, str]]:
+    return [(m["role"], m["content"]) for m in client.get("/api/chat/history").json()["messages"]]
 
 
 def test_a_plain_answer_is_passed_on(client, llm):
@@ -97,9 +115,10 @@ def test_every_request_asks_for_privacy_and_offers_the_tools(client, llm, set_to
 
 
 def test_the_conversation_so_far_is_sent(client, llm):
-    route = llm(text("On 12 May."))
+    route = llm(text("Done."), text("On 12 May."))
 
-    ask(client, "Add Ana, 12 May", "Done.", "When is it?")
+    ask(client, "Add Ana, 12 May")
+    ask(client, "When is it?")
 
     assert sent(route)["messages"][1:] == [
         {"role": "user", "content": "Add Ana, 12 May"},
@@ -240,7 +259,7 @@ def test_delete_a_person(client, llm, add_person):
     ana = add_person("Ana", 12, 5)
     route = llm(call("delete_person", {"id": ana["id"]}), text("Deleted Ana."))
 
-    ask(client, "Delete Ana", "Are you sure you want to delete Ana?", "Yes")
+    ask(client, "Yes, delete Ana")
 
     assert client.get("/api/people").json() == []
     assert tool_result(route, 1) == {"deleted": "Ana"}
@@ -282,24 +301,49 @@ def test_gives_up_after_too_many_steps(client, llm):
 
 
 def test_only_the_last_20_messages_are_sent(client, llm):
+    keep(*[("user", f"message {i}") for i in range(25)])
     route = llm(text("Ok"))
 
-    ask(client, *[f"message {i}" for i in range(25)])
+    ask(client, "the newest")
 
     messages = sent(route)["messages"]
     assert len(messages) == 21  # the instructions plus 20
-    assert messages[-1]["content"] == "message 24"
+    assert messages[1]["content"] == "message 6"
+    assert messages[-1]["content"] == "the newest"
+
+
+def test_earlier_messages_are_sent_however_long_ago(client, llm):
+    keep(("user", "Add Ana, 12 May"), ("assistant", "Saved Ana."), hours_ago=30)
+    route = llm(text("Ok"))
+
+    ask(client, "That was wrong, it's the 13th")
+
+    assert [m["content"] for m in sent(route)["messages"][1:]] == [
+        "Add Ana, 12 May", "Saved Ana.", "That was wrong, it's the 13th",
+    ]
+
+
+def test_a_new_conversation_forgets_the_earlier_messages_but_keeps_them(client, llm):
+    keep(("user", "before"), ("assistant", "noted"))
+    assert client.post("/api/chat/new").status_code == 204
+    route = llm(text("Ok"))
+
+    ask(client, "after")
+
+    assert [m["content"] for m in sent(route)["messages"][1:]] == ["after"]
+    assert history(client) == [("user", "before"), ("assistant", "noted"), ("user", "after"), ("assistant", "Ok")]
 
 
 @pytest.mark.parametrize(
-    "messages",
-    [[], [{"role": "assistant", "content": "Hi"}], [{"role": "user", "content": ""}], [{"role": "system", "content": "x"}]],
+    "body",
+    [{}, {"message": ""}, {"message": "x" * 4001}, {"messages": [{"role": "user", "content": "Hi"}]}],
 )
-def test_invalid_conversations_are_rejected(client, llm, messages):
+def test_invalid_messages_are_rejected(client, llm, body):
     route = llm(text("Hi"))
 
-    assert client.post("/api/chat", json={"messages": messages}).status_code == 422
+    assert client.post("/api/chat", json=body).status_code == 422
     assert route.requests == []
+    assert history(client) == []
 
 
 def test_without_a_key_the_assistant_says_it_is_not_set_up(client, monkeypatch):
@@ -348,14 +392,15 @@ def test_voice_is_transcribed_and_answered(client, llm):
     assert sent(route)["messages"][-1] == {"role": "user", "content": body["transcript"]}
 
 
-def test_voice_keeps_the_conversation(client, llm):
+def test_voice_continues_the_conversation(client, llm):
+    keep(("user", "Hi"), ("assistant", "Hello"))
     route = llm(text("Ok"))
-    history = [{"role": "user", "content": "Hi"}, {"role": "assistant", "content": "Hello"}]
 
     with CLIP.open("rb") as clip:
-        client.post("/api/chat/voice", files={"audio": ("clip.wav", clip)}, data={"history": json.dumps(history)})
+        client.post("/api/chat/voice", files={"audio": ("clip.wav", clip)})
 
-    assert sent(route)["messages"][1:3] == history
+    assert sent(route)["messages"][1:3] == [{"role": "user", "content": "Hi"}, {"role": "assistant", "content": "Hello"}]
+    assert [role for role, _ in history(client)] == ["user", "assistant", "user", "assistant"]
 
 
 def test_silence_is_not_sent_to_the_model(client, llm):
@@ -367,8 +412,70 @@ def test_silence_is_not_sent_to_the_model(client, llm):
     assert route.requests == []
 
 
-@pytest.mark.parametrize("history", ["not json", json.dumps([{"role": "system", "content": "x"}])])
-def test_voice_rejects_a_broken_history(client, history):
-    response = client.post("/api/chat/voice", files={"audio": ("s.wav", silence())}, data={"history": history})
+def test_silence_is_not_kept(client, llm):
+    llm(text("Should not be asked"))
 
-    assert response.status_code == 422
+    client.post("/api/chat/voice", files={"audio": ("silence.wav", silence(), "audio/wav")})
+
+    assert history(client) == []
+
+
+# History
+
+
+def test_messages_and_replies_are_kept(client, llm):
+    llm(text("Hello!"), text("Fine."))
+
+    ask(client, "Hi")
+    ask(client, "How are you?")
+
+    response = client.get("/api/chat/history").json()
+    assert history(client) == [("user", "Hi"), ("assistant", "Hello!"), ("user", "How are you?"), ("assistant", "Fine.")]
+    assert response["conversation_started_at"] is None
+    assert all(m["created_at"] for m in response["messages"])
+
+
+def test_a_failed_answer_keeps_the_question(client, llm):
+    llm(*[{"error": {"message": "down"}}] * 3, status=500)
+
+    ask(client, "Hi")
+
+    assert history(client) == [("user", "Hi")]
+
+
+def test_new_conversation_is_recorded(client):
+    client.post("/api/chat/new")
+
+    assert client.get("/api/chat/history").json()["conversation_started_at"] is not None
+
+
+def test_clear_history(client, llm):
+    keep(("user", "Hi"), ("assistant", "Hello"))
+
+    assert client.delete("/api/chat/history").status_code == 204
+    assert history(client) == []
+
+
+def test_old_messages_are_deleted_after_the_set_number_of_days(client):
+    from app.chat import delete_old_messages
+
+    keep(("user", "31 days old"), hours_ago=31 * 24)
+    keep(("user", "29 days old"), hours_ago=29 * 24)
+
+    delete_old_messages()
+    assert history(client) == [("user", "29 days old")]
+
+    client.patch("/api/settings", json={"chat_history_days": 7})
+    delete_old_messages()
+    assert history(client) == []
+
+
+def test_the_morning_job_also_deletes_old_messages(client, monkeypatch):
+    from app import reminders
+
+    keep(("user", "very old"), hours_ago=40 * 24)
+    monkeypatch.setattr(reminders, "check", lambda: None)
+
+    reminders.daily()
+
+    assert history(client) == []

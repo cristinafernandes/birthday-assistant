@@ -279,7 +279,7 @@ def test_adding_through_the_assistant_also_checks(client, pushes, set_today, mon
         return "Saved Ana."
 
     monkeypatch.setattr(chat.agent, "reply", assistant_adds_ana)
-    client.post("/api/chat", json={"messages": [{"role": "user", "content": "Add Ana, 12 May"}]})
+    client.post("/api/chat", json={"message": "Add Ana, 12 May"})
 
     assert [n["title"] for _, n in pushes.received] == ["Ana's birthday is tomorrow"]
 
@@ -340,6 +340,7 @@ def test_the_check_runs_every_day_at_nine_and_when_the_app_starts(monkeypatch):
     scheduler = reminders.start_scheduler()
 
     daily, now = scheduler.get_jobs()
+    assert daily.func is reminders.daily and now.func is reminders.daily
     assert str(daily.trigger) == "cron[hour='9', minute='0']"
     assert daily.misfire_grace_time is None  # runs late after sleep rather than being skipped
     assert daily.coalesce

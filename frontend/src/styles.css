@@ -1070,3 +1070,29 @@ button.bell.unsupported {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
+
+.title-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+}
+
+.inline-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chat .divider {
+  justify-self: center;
+  max-width: none;
+  padding: 2px 0;
+  color: var(--muted);
+  background: none;
+  box-shadow: none;
+  font-size: 0.8rem;
+  font-weight: 550;
+}

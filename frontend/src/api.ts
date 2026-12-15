@@ -17,8 +17,19 @@ export interface SavedColor {
 }
 
 export interface ChatMessage {
+  id: number
   role: 'user' | 'assistant'
   content: string
+  created_at: string
+}
+
+export interface ChatHistory {
+  messages: ChatMessage[]
+  conversation_started_at: string | null
+}
+
+export interface AppSettings {
+  chat_history_days: number
 }
 
 export interface PersonInput {
@@ -100,13 +111,18 @@ export const api = {
     call('PATCH', `/labels/${id}`, changes),
   removeLabel: (id: number): Promise<void> => call('DELETE', `/labels/${id}`),
 
-  chat: (messages: ChatMessage[]): Promise<{ reply: string }> => call('POST', '/chat', { messages }),
-  chatByVoice: (audio: Blob, history: ChatMessage[]): Promise<{ transcript: string; reply: string }> => {
+  chat: (message: string): Promise<{ reply: string }> => call('POST', '/chat', { message }),
+  chatByVoice: (audio: Blob): Promise<{ transcript: string; reply: string }> => {
     const form = new FormData()
     form.append('audio', audio, 'message')
-    form.append('history', JSON.stringify(history))
     return call('POST', '/chat/voice', form)
   },
+  chatHistory: (): Promise<ChatHistory> => call('GET', '/chat/history'),
+  newConversation: (): Promise<void> => call('POST', '/chat/new'),
+  clearHistory: (): Promise<void> => call('DELETE', '/chat/history'),
+
+  settings: (): Promise<AppSettings> => call('GET', '/settings'),
+  updateSettings: (settings: AppSettings): Promise<AppSettings> => call('PATCH', '/settings', settings),
 
   reminders: (): Promise<UpcomingPerson[]> => call('GET', '/reminders/today'),
   pushKey: (): Promise<{ public_key: string }> => call('GET', '/push/key'),

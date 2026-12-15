@@ -1,6 +1,6 @@
 # How it works
 
-Current state: phases 1-6 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. Opening the app from the phone's home screen with one tap to talk (phase 7) is not built yet.
+Current state: phases 1-7 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. Opening the app from the phone's home screen with one tap to talk (phase 7) is not built yet.
 
 ## Parts
 
@@ -33,19 +33,22 @@ Every person has one label. Each label has a name and a colour, stored as `#rrgg
 - **Assistant** (`/assistant`): a chat. Type, or tap the microphone, speak, and tap again to send.
 - **People** (`/people`): everyone by name, with a search that ignores case and accents.
 - **Add and edit** (`/people/new`, `/people/{id}`): one shared form that checks input before saving. The date can be typed as one run of digits (`12051990`): the cursor moves from day to month to year by itself. Deleting asks for confirmation.
+- **Settings** (`/settings`, linked from People and Assistant): how long assistant messages are kept.
 - **Labels** (`/labels`, linked from Calendar and People): create, rename, recolour and remove labels. Renaming or removing one that people have first warns how many are affected; otherwise it happens straight away.
 
 Light and dark follow the device setting.
 
 ## Assistant
 
-`POST /api/chat` takes the conversation so far (`{"messages": [{"role": "user", "content": "..."}]}`) and returns `{"reply": "..."}`. The browser keeps the conversation for as long as the tab is open; only the last 20 messages are sent.
+`POST /api/chat` takes one message (`{"message": "..."}`) and returns `{"reply": "..."}`. Both are kept in `chat_message`, so the history is the same on every device. The assistant is sent the last 20 messages, however old, but none from before the last **New conversation** (`conversation_started_at` in `setting`).
+
+`GET /api/chat/history` returns everything kept; the Assistant screen shows it with a divider for each day and where the current conversation starts. `POST /api/chat/new` starts a new conversation without deleting anything; `DELETE /api/chat/history` deletes all messages (after confirmation in the app). The morning job deletes messages older than the **Keep messages for** setting (default 30 days).
 
 `app/agent.py` sends the conversation to a language model through OpenRouter (model in `OPENROUTER_MODEL`, default `anthropic/claude-haiku-5.5`), with five tools: `find_people`, `list_upcoming`, `add_person`, `update_person` and `delete_person`. The model chooses which to call; the backend runs them against the database with the same validation as the API, and sends back the result or the error so the model can explain or retry. This repeats until the model answers in words, at most 8 times. The instructions tell it to ask when unsure and to confirm before deleting.
 
 Every request asks OpenRouter to use only providers that do not keep or train on the data (`provider.data_collection: "deny"`). What leaves the laptop: the typed or transcribed messages, today's date, the label names, and the details of the people the model looks up.
 
-`POST /api/chat/voice` takes a recording (`audio`) and the earlier messages (`history`, JSON). `app/transcribe.py` turns it into text on this machine with faster-whisper (model in `WHISPER_MODEL`, default `small`, downloaded once on first use); the audio never leaves the laptop. Silence gets "I didn't catch that" without calling the model.
+`POST /api/chat/voice` takes a recording (`audio`) and answers it like a typed message. `app/transcribe.py` turns it into text on this machine with faster-whisper (model in `WHISPER_MODEL`, default `small`, downloaded once on first use); the audio never leaves the laptop. Silence gets "I didn't catch that" without calling the model or keeping anything.
 
 Without `OPENROUTER_API_KEY` the assistant answers 503 and the rest of the app works as usual.
 
@@ -67,6 +70,10 @@ Web push (`app/push.py`): each device that taps the bell button (**Notify me**) 
 Notifications need VAPID keys in `.env` (`uv run python -m app.vapid >> .env`). They pass through the browser maker's push service (Google for Chrome) encrypted: it sees that a notification was sent, not its text. The contact the app gives push services is a placeholder, not the user's.
 
 A phone only allows notifications on an HTTPS address, so they work on the laptop now and on the phone once it reaches the app over Tailscale (phase 7).
+
+## Settings
+
+Things the user changes in the app live in the `setting` table (`app/app_settings.py`, `GET` and `PATCH /api/settings`), unlike `.env`, which is for setup. For now: how many days chat messages are kept (1 to 365). The Settings screen is linked from People and from the Assistant screen.
 
 ## Configuration
 

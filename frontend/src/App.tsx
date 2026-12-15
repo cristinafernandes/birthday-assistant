@@ -9,6 +9,7 @@ import { Labels } from './screens/Labels'
 import { NewPerson } from './screens/NewPerson'
 import { Passcode } from './screens/Passcode'
 import { People } from './screens/People'
+import { Settings } from './screens/Settings'
 import { Upcoming } from './screens/Upcoming'
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/assistant" element={<Assistant />} />
           <Route path="/labels" element={<Labels />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/people" element={<People />} />
           <Route path="/people/new" element={<NewPerson />} />
           <Route path="/people/:id" element={<EditPerson />} />

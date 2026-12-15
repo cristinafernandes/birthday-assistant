@@ -26,20 +26,51 @@ test('a birthday added in the chat appears in the app', async ({ page }) => {
   await expect(page.getByRole('link', { name: /^Ana.*Family.*12 May/ })).toBeVisible()
 })
 
-test('the assistant answers questions and remembers the conversation', async ({ page }) => {
+test('the assistant answers questions, and the conversation is kept', async ({ page }) => {
   await seed(page, [{ name: 'Rui', birth_day: 3, birth_month: 6 }])
   await page.goto('/assistant')
+  const conversation = page.getByRole('list', { name: 'Conversation' }).getByRole('listitem')
 
   await say(page, "When is Rui's birthday?")
-  const conversation = page.getByRole('list', { name: 'Conversation' }).getByRole('listitem')
   await expect(conversation.last()).toHaveText('Rui is on 3/6')
 
-  await page.getByRole('link', { name: 'Upcoming' }).click()
-  await page.getByRole('link', { name: 'Assistant' }).click()
+  await page.reload()
+  await expect(conversation).toHaveText(["When is Rui's birthday?", 'Rui is on 3/6'])
+  await expect(page.getByRole('separator')).toHaveText(['Today'])
+})
+
+test('a new conversation keeps the history above a divider', async ({ page }) => {
+  await seed(page)
+  await page.goto('/assistant')
+  const conversation = page.getByRole('list', { name: 'Conversation' }).getByRole('listitem')
+  await say(page, 'Hello')
   await expect(conversation).toHaveCount(2)
 
   await page.getByRole('button', { name: 'New conversation' }).click()
+  await expect(page.getByRole('separator')).toHaveText(['Today', 'New conversation'])
+  await expect(page.getByRole('button', { name: 'New conversation' })).toHaveCount(0)
+
+  await say(page, 'Hi again')
+  await expect(conversation).toHaveText(['Hello', 'You said: Hello', 'Hi again', 'You said: Hi again'])
+  await expect(page.getByRole('button', { name: 'New conversation' })).toBeVisible()
+})
+
+test('clearing the history asks first', async ({ page }) => {
+  await seed(page)
+  await page.goto('/assistant')
+  const conversation = page.getByRole('list', { name: 'Conversation' }).getByRole('listitem')
+  await say(page, 'Hello')
+  await expect(conversation).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'Clear history' }).click()
+  await page.getByRole('dialog', { name: 'Clear history?' }).getByRole('button', { name: 'Keep' }).click()
+  await expect(conversation).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'Clear history' }).click()
+  await page.getByRole('dialog', { name: 'Clear history?' }).getByRole('button', { name: 'Clear' }).click()
   await expect(conversation).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByText('Ask about birthdays or add new ones')).toBeVisible()
 })
 
 test('mistakes are explained and nothing is saved', async ({ page }) => {

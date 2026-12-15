@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { api, ApiError, type ChatMessage } from '../api'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
+import { api, ApiError, type ChatHistory, type ChatMessage } from '../api'
+import { ConfirmDialog } from '../ConfirmDialog'
 import { Icon } from '../Icon'
+import { LoadFailed } from '../LoadFailed'
+import { useLoad } from '../useLoad'
 import { useRecorder } from '../useRecorder'
-
-const STORAGE_KEY = 'conversation' // kept while the browser tab is open
 
 const MIC = 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0 14 0M12 18v3'
 const STOP = 'M7 7h10v10H7z'
@@ -11,22 +13,74 @@ const SEND = 'M12 19V5M6 11l6-6 6 6'
 
 const NOT_REACHED = 'Could not reach the assistant. Check that the app is running on your laptop.'
 
-export function Assistant() {
-  const [messages, setMessages] = useState<ChatMessage[]>(() =>
-    JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]'),
+/** "Today", "Yesterday" or "Mon 14 Dec", for the dividers between days. */
+function dayName(time: string) {
+  const day = new Date(time).toDateString()
+  const today = new Date()
+  if (day === today.toDateString()) return 'Today'
+  if (day === new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1).toDateString()) return 'Yesterday'
+  return new Date(time).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+}
+
+/** The history, with a divider for each new day and where the current conversation starts. */
+function Conversation({ history, pending, thinking }: { history: ChatHistory; pending: string; thinking: boolean }) {
+  const started = history.conversation_started_at && new Date(history.conversation_started_at)
+  const items = []
+  let previous: ChatMessage | undefined
+  let dividerShown = false
+
+  for (const message of history.messages) {
+    const at = new Date(message.created_at)
+    if (!previous || at.toDateString() !== new Date(previous.created_at).toDateString()) {
+      items.push(<li key={`day-${message.id}`} role="separator" className="divider">{dayName(message.created_at)}</li>)
+    }
+    // Only between a message from before "New conversation" and one from after it.
+    if (started && !dividerShown && previous && new Date(previous.created_at) < started && at >= started) {
+      items.push(<li key="new" role="separator" className="divider">New conversation</li>)
+      dividerShown = true
+    }
+    items.push(<li key={message.id} className={message.role}>{message.content}</li>)
+    previous = message
+  }
+  if (started && !dividerShown && previous && new Date(previous.created_at) < started) {
+    items.push(<li key="new" role="separator" className="divider">New conversation</li>)
+  }
+  if (pending) items.push(<li key="pending" className="user">{pending}</li>)
+  if (thinking) items.push(<li key="thinking" className="assistant thinking">Thinking…</li>)
+
+  return (
+    <ol className="chat" aria-label="Conversation">
+      {items}
+    </ol>
   )
+}
+
+export function Assistant() {
+  const [history, setHistory] = useState<ChatHistory>()
+  const [loadFailed, setLoadFailed] = useState(false)
+  const { data: settings } = useLoad(api.settings)
   const [draft, setDraft] = useState('')
+  const [pending, setPending] = useState('')
   const [thinking, setThinking] = useState(false)
   const [notice, setNotice] = useState('')
+  const [confirmingClear, setConfirmingClear] = useState(false)
   const recorder = useRecorder()
   const end = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages))
-    end.current?.scrollIntoView?.({ block: 'end' })
-  }, [messages, thinking])
+  const refresh = useCallback(() => api.chatHistory().then(setHistory, () => setLoadFailed(true)), [])
 
-  async function ask(request: () => Promise<void>) {
+  useEffect(() => {
+    refresh()
+  }, [refresh])
+
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ block: 'end' })
+  }, [history, pending, thinking])
+
+  if (loadFailed) return <LoadFailed />
+  if (!history) return null
+
+  async function ask(request: () => Promise<unknown>) {
     setNotice('')
     setThinking(true)
     try {
@@ -34,6 +88,8 @@ export function Assistant() {
     } catch (failure) {
       setNotice(failure instanceof ApiError && failure.detail ? failure.detail : NOT_REACHED)
     } finally {
+      await refresh()
+      setPending('')
       setThinking(false)
     }
   }
@@ -42,13 +98,9 @@ export function Assistant() {
     event.preventDefault()
     const text = draft.trim()
     if (!text || thinking) return
-    const history: ChatMessage[] = [...messages, { role: 'user', content: text }]
-    setMessages(history)
+    setPending(text)
     setDraft('')
-    ask(async () => {
-      const { reply } = await api.chat(history)
-      setMessages([...history, { role: 'assistant', content: reply }])
-    })
+    ask(() => api.chat(text))
   }
 
   async function toggleRecording() {
@@ -63,40 +115,50 @@ export function Assistant() {
     }
     const audio = await recorder.stop()
     ask(async () => {
-      const { transcript, reply } = await api.chatByVoice(audio, messages)
-      if (!transcript) return setNotice(reply)
-      setMessages([...messages, { role: 'user', content: transcript }, { role: 'assistant', content: reply }])
+      const { transcript, reply } = await api.chatByVoice(audio)
+      if (!transcript) setNotice(reply)
     })
   }
 
+  const started = history.conversation_started_at
+  const inConversation = history.messages.some((message) => !started || message.created_at >= started)
   const time = `${Math.floor(recorder.seconds / 60)}:${String(recorder.seconds % 60).padStart(2, '0')}`
 
   return (
     <>
       <div className="title-bar">
         <h1>Assistant</h1>
-        {messages.length > 0 && (
-          <button className="small" onClick={() => setMessages([])}>
-            New conversation
-          </button>
+        {history.messages.length > 0 && (
+          <div className="title-actions">
+            {inConversation && (
+              <button className="small" onClick={() => api.newConversation().then(refresh)}>
+                New conversation
+              </button>
+            )}
+            <button className="small" onClick={() => setConfirmingClear(true)}>
+              Clear history
+            </button>
+          </div>
         )}
       </div>
 
-      {messages.length === 0 && (
+      {settings && (
+        <p className="muted">
+          Messages are kept for {settings.chat_history_days} {settings.chat_history_days === 1 ? 'day' : 'days'}.{' '}
+          <Link className="inline-link" to="/settings">
+            Change
+          </Link>
+        </p>
+      )}
+
+      {history.messages.length === 0 && !pending && (
         <p className="muted">
           Ask about birthdays or add new ones, by typing or with the microphone. For example: “When is Ana's
           birthday?” or “Add João, 3 May 1990, family.”
         </p>
       )}
 
-      <ol className="chat" aria-label="Conversation">
-        {messages.map((message, index) => (
-          <li key={index} className={message.role}>
-            {message.content}
-          </li>
-        ))}
-        {thinking && <li className="assistant thinking">Thinking…</li>}
-      </ol>
+      <Conversation history={history} pending={pending} thinking={thinking} />
 
       <div ref={end} />
 
@@ -130,6 +192,17 @@ export function Assistant() {
           </button>
         </form>
       </div>
+
+      {confirmingClear && (
+        <ConfirmDialog
+          title="Clear history?"
+          action="Clear"
+          onConfirm={() => api.clearHistory().then(refresh)}
+          onClose={() => setConfirmingClear(false)}
+        >
+          <p>This deletes all messages with the assistant. Birthdays are not affected.</p>
+        </ConfirmDialog>
+      )}
     </>
   )
 }

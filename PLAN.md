@@ -143,14 +143,14 @@ Default labels: Family, Close friends, Friends, Work colleagues, School and univ
 
 The conversation is kept in the database, so it survives closing the tab and is the same on every device. Voice messages are kept only as text.
 
-- [ ] `chat_message` table (role, content, created_at); `POST /chat` and `/chat/voice` save the user's message and the reply, and read the context from the database instead of the browser
-- [ ] The assistant gets the last 20 messages from the past 2 hours, so a correction like "no, Ana Silva" works but old conversations do not leak in
-- [ ] `GET /chat/history` returns the kept messages; the Assistant screen shows them, with a date between days
-- [ ] New conversation starts a fresh context without deleting history; Clear history deletes all messages, after confirmation
-- [ ] `setting` table with chat history days (default 30); a Settings screen to change it
-- [ ] The daily 09:00 check also deletes messages older than the setting
-- [ ] Tests: saving, context limits (20 messages, 2 hours, after New conversation), deletion after the set days, settings validation. Playwright: history stays after reload, New conversation, Clear history, changing the setting
-- [ ] All suites pass
+- [x] `chat_message` table (role, content, created_at); `POST /chat` and `/chat/voice` save the user's message and the reply, and read the context from the database instead of the browser
+- [x] The assistant gets the last 20 messages since the last New conversation, however long ago, so a correction like "no, Ana Silva" works hours later
+- [x] `GET /chat/history` returns the kept messages; the Assistant screen shows them, with a date between days
+- [x] New conversation starts a fresh context without deleting history; Clear history deletes all messages, after confirmation
+- [x] `setting` table with chat history days (default 30); a Settings screen to change it
+- [x] The daily 09:00 check also deletes messages older than the setting
+- [x] Tests: saving, context limits (20 messages, 2 hours, after New conversation), deletion after the set days, settings validation. Playwright: history stays after reload, New conversation, Clear history, changing the setting
+- [x] All suites pass
 
 ## Phase 8 - Home-screen listening button
 
@@ -163,7 +163,16 @@ The conversation is kept in the database, so it survives closing the tab and is 
 - [ ] Manual check on a real phone over Tailscale: one-tap listening and a received push notification, documented in HOW_IT_WORKS.md
 - [ ] All suites pass
 
-## Phase 9 - Integration and hand-off
+## Phase 9 - Calendar: clearing, label highlights and year view
+
+- [ ] Tapping the selected day again, or anywhere outside the calendar, clears the list of birthdays shown
+- [ ] Tapping a label in the legend highlights the days with that label (other days fade) and lists everyone with that label in the month shown; changing month keeps the label; tapping it again, or outside, clears it
+- [ ] Month or year view: a switch shows either one month or the whole year as twelve small months, with the same colours. In the year view, a picked label lists its birthdays for the whole year, and tapping a day lists its people
+- [ ] Selections are announced to screen readers (pressed state on days and labels)
+- [ ] Playwright: tap a day twice, tap outside, pick a label, change month with a label picked, clear it, switch to the year view and back
+- [ ] All suites pass
+
+## Phase 10 - Integration and hand-off
 
 - [ ] Full Playwright run across all flows against a fresh database; defects fixed with a failing test first
 - [ ] `uv run pytest`, `npm test`, `npm run test:e2e` all pass
