@@ -165,12 +165,12 @@ The conversation is kept in the database, so it survives closing the tab and is 
 
 ## Phase 9 - Calendar: clearing, label highlights and year view
 
-- [ ] Tapping the selected day again, or anywhere outside the calendar, clears the list of birthdays shown
-- [ ] Tapping a label in the legend highlights the days with that label (other days fade) and lists everyone with that label in the month shown; changing month keeps the label; tapping it again, or outside, clears it
-- [ ] Month or year view: a switch shows either one month or the whole year as twelve small months, with the same colours. In the year view, a picked label lists its birthdays for the whole year, and tapping a day lists its people
-- [ ] Selections are announced to screen readers (pressed state on days and labels)
-- [ ] Playwright: tap a day twice, tap outside, pick a label, change month with a label picked, clear it, switch to the year view and back
-- [ ] All suites pass
+- [x] Tapping the selected day again, or anywhere outside the calendar, clears the list of birthdays shown
+- [x] Tapping a label in the legend highlights the days with that label (other days fade) and lists everyone with that label in the month shown; changing month keeps the label; tapping it again, or outside, clears it
+- [x] Month or year view: a switch shows either one month or the whole year as twelve small months, with the same colours. In the year view, a picked label lists its birthdays for the whole year, and tapping a day lists its people
+- [x] Selections are announced to screen readers (pressed state on days and labels)
+- [x] Playwright: tap a day twice, tap outside, pick a label, change month with a label picked, clear it, switch to the year view and back
+- [x] All suites pass
 
 ## Phase 10 - Integration and hand-off
 

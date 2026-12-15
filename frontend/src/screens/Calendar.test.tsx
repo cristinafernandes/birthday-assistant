@@ -151,3 +151,135 @@ test('a day mixing light and dark colours gets outlined white text', async () =>
   expect(style.color).toBe('rgb(255, 255, 255)')
   expect(style.textShadow).not.toBe('')
 })
+
+// Picking and clearing
+
+const list = () => screen.queryByRole('list', { name: 'Birthdays on this day' })
+
+test('tapping the picked day again clears it', async () => {
+  const user = await showCalendar('2026-05-12', [person('Ana', 20, 5)])
+  const day = screen.getByRole('button', { name: '20 May: Ana' })
+
+  await user.click(day)
+  expect(day).toHaveAttribute('aria-pressed', 'true')
+  expect(list()).toBeInTheDocument()
+
+  await user.click(day)
+  expect(day).toHaveAttribute('aria-pressed', 'false')
+  expect(list()).not.toBeInTheDocument()
+})
+
+test('tapping outside the calendar, or an empty day, clears what was picked', async () => {
+  const user = await showCalendar('2026-05-12', [person('Ana', 20, 5)])
+  const day = screen.getByRole('button', { name: '20 May: Ana' })
+
+  await user.click(day)
+  await user.click(document.body)
+  expect(list()).not.toBeInTheDocument()
+
+  await user.click(day)
+  await user.click(screen.getByText('21'))
+  expect(list()).not.toBeInTheDocument()
+})
+
+// Labels
+
+test('picking a label fades the other days and lists its birthdays in the month', async () => {
+  const user = await showCalendar('2026-05-12', [
+    person('Rui', 25, 5, { label: WORK, label_id: 2 }),
+    person('Ana', 20, 5, { birth_year: 1990 }),
+    person('Eva', 3, 5),
+    person('Leo', 3, 6),
+  ])
+
+  await user.click(screen.getByRole('button', { name: 'Family' }))
+
+  expect(screen.getByRole('button', { name: 'Family' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: '20 May: Ana' })).not.toHaveClass('faded')
+  expect(screen.getByRole('button', { name: '25 May: Rui' })).toHaveClass('faded')
+  expect(screen.getByRole('heading', { name: 'Family in May' })).toBeInTheDocument()
+  const rows = within(screen.getByRole('list', { name: 'Birthdays labelled Family' })).getAllByRole('link')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    expect.stringMatching(/Eva.*3 May/),
+    expect.stringMatching(/Ana.*20 May, turns 36/),
+  ])
+})
+
+test('a shared day shows only the picked label colour', async () => {
+  const user = await showCalendar('2026-05-12', [person('Ana', 20, 5), person('Rui', 20, 5, { label: WORK, label_id: 2 })])
+
+  await user.click(screen.getByRole('button', { name: 'Work' }))
+
+  const { background } = screen.getByRole('button', { name: '20 May: Ana, Rui' }).style
+  expect(background).toContain('rgb(91, 132, 240)')
+  expect(background).not.toContain('rgb(232, 99, 90)')
+})
+
+test('the picked label stays when changing month, and clears when tapped again', async () => {
+  const user = await showCalendar('2026-05-12', [person('Leo', 3, 6)])
+  const family = screen.getByRole('button', { name: 'Family' })
+
+  await user.click(family)
+  expect(screen.getByText('No Family birthdays in May.')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Next month' }))
+  expect(screen.getByRole('heading', { name: 'Family in June' })).toBeInTheDocument()
+
+  await user.click(family)
+  expect(family).toHaveAttribute('aria-pressed', 'false')
+  expect(screen.queryByRole('heading', { name: 'Family in June' })).not.toBeInTheDocument()
+})
+
+test('picking a day clears the label, and the other way round', async () => {
+  const user = await showCalendar('2026-05-12', [person('Ana', 20, 5)])
+
+  await user.click(screen.getByRole('button', { name: 'Family' }))
+  await user.click(screen.getByRole('button', { name: '20 May: Ana' }))
+  expect(screen.getByRole('button', { name: 'Family' })).toHaveAttribute('aria-pressed', 'false')
+
+  await user.click(screen.getByRole('button', { name: 'Family' }))
+  expect(list()).not.toBeInTheDocument()
+})
+
+// Year view
+
+test('the year view shows all twelve months and moves by year', async () => {
+  const user = await showCalendar('2026-05-12', [person('Ana', 20, 5), person('Leo', 3, 11)])
+
+  await user.click(screen.getByRole('button', { name: 'Year' }))
+
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2026')
+  expect(screen.getAllByRole('table')).toHaveLength(12)
+  expect(screen.getByRole('table', { name: 'November' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '3 November: Leo' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Next year' }))
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2027')
+
+  await user.click(screen.getByRole('button', { name: 'Month' }))
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('May 2027')
+})
+
+test('in the year view, a label lists its birthdays for the whole year', async () => {
+  const user = await showCalendar('2026-05-12', [
+    person('Leo', 3, 11),
+    person('Ana', 20, 5),
+    person('Rui', 1, 1, { label: WORK, label_id: 2 }),
+  ])
+  await user.click(screen.getByRole('button', { name: 'Year' }))
+
+  await user.click(screen.getByRole('button', { name: 'Family' }))
+
+  expect(screen.getByRole('heading', { name: 'Family in 2026' })).toBeInTheDocument()
+  const rows = within(screen.getByRole('list', { name: 'Birthdays labelled Family' })).getAllByRole('link')
+  expect(rows.map((row) => row.textContent)).toEqual([expect.stringMatching(/Ana.*20 May/), expect.stringMatching(/Leo.*3 Nov/)])
+})
+
+test('in the year view, tapping a day lists its people', async () => {
+  const user = await showCalendar('2026-05-12', [person('Leo', 3, 11)])
+  await user.click(screen.getByRole('button', { name: 'Year' }))
+
+  await user.click(screen.getByRole('button', { name: '3 November: Leo' }))
+
+  expect(screen.getByRole('heading', { name: '3 November' })).toBeInTheDocument()
+  expect(within(list()!).getByRole('link')).toHaveTextContent('Leo')
+})

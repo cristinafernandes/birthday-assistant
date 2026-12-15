@@ -1,6 +1,6 @@
 # How it works
 
-Current state: phases 1-8 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. It can be installed on a phone's home screen, with a Talk shortcut that opens straight into listening.
+Current state: phases 1-9 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. It can be installed on a phone's home screen, with a Talk shortcut that opens straight into listening.
 
 ## Parts
 
@@ -30,7 +30,7 @@ Every person has one label. Each label has a name and a colour, stored as `#rrgg
 ## Screens
 
 - **Upcoming** (`/`): everyone's next birthday over the coming year, soonest first. The nearest date is highlighted in one card, listing everyone who shares it. Later birthdays are grouped the same way, one card per date: 5 at first, then 5 more each time the down arrow under the faded next card is tapped. People are shown with their initials on their label's colour.
-- **Calendar** (`/calendar`): one month at a time. Days with birthdays take their label's colour, or are split between several. Tapping one lists its people. A birthday is not shown for years before the person was born.
+- **Calendar** (`/calendar`): one month, or the whole year as twelve small months (Month/Year switch). Days with birthdays take their label's colour, or are split between several. Tapping one lists its people; tapping it again, an empty day or anywhere outside the calendar clears it. Tapping a label in the legend fades the other days and lists that label's birthdays for the month or year shown; it stays when changing month, and clears the same ways. A birthday is not shown for years before the person was born.
 - **Talk** (`/listen`): starts recording as soon as it opens, sends when tapped, and shows what was heard and the reply. The manifest's Talk shortcut opens it; it falls back to a button if recording cannot start, and to typing if the microphone is blocked.
 - **Assistant** (`/assistant`): a chat. Type, or tap the microphone, speak, and tap again to send.
 - **People** (`/people`): everyone by name, with a search that ignores case and accents.
