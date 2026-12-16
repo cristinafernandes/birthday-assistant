@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { api, type Person } from '../api'
-import { MONTHS } from '../dates'
+import { api } from '../api'
+import { birthDate } from '../dates'
 import { Avatar } from '../Avatar'
 import { LabelTag } from '../labels'
 import { LoadFailed } from '../LoadFailed'
@@ -9,10 +9,6 @@ import { useLoad } from '../useLoad'
 
 // Ignores case and accents, so "joao" finds "João".
 const simplify = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
-function birthDate({ birth_day, birth_month, birth_year }: Person) {
-  return [birth_day, MONTHS[birth_month - 1], birth_year].filter(Boolean).join(' ')
-}
 
 export function People() {
   const { data: people, failed } = useLoad(api.people)
@@ -44,7 +40,7 @@ export function People() {
                   <LabelTag label={person.label} />
                 </span>
               </span>
-              <span className="muted">{birthDate(person)}</span>
+              <span className="muted">{birthDate(person.birth_day, person.birth_month, person.birth_year)}</span>
             </Link>
           </li>
         ))}

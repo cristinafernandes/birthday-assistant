@@ -17,5 +17,20 @@ services:
       retries: 15
     restart: unless-stopped
 
+  app:
+    build: .
+    env_file: .env # passcode, OpenRouter key and notification keys
+    environment:
+      DATABASE_URL: postgresql+psycopg://birthdays:birthdays@db:5432/birthdays
+    ports:
+      - "127.0.0.1:8010:8010" # this machine only; Tailscale shares it with your devices
+    volumes:
+      - models:/cache # the speech-to-text model, downloaded once
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   db-data:
+  models:

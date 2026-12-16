@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Label, type Person } from '../api'
 import { Avatar } from '../Avatar'
-import { MONTHS, WEEKDAYS } from '../dates'
+import { dayMonth, MONTHS, WEEKDAYS } from '../dates'
 import { LabelTag, textOn } from '../labels'
 import { LoadFailed } from '../LoadFailed'
 import { useLoad } from '../useLoad'
@@ -84,7 +84,7 @@ function Month({ year, month, people, selection, compact, onDay, onPlainDay }: M
                 <td key={weekday} aria-current={isToday ? 'date' : undefined}>
                   {celebrating ? (
                     <button
-                      aria-label={`${day} ${MONTHS[month]}: ${celebrating.map((person) => person.name).join(', ')}`}
+                      aria-label={`${dayMonth(day!, month + 1)}: ${celebrating.map((person) => person.name).join(', ')}`}
                       aria-pressed={selection.day?.month === month && selection.day.day === day}
                       className={faded ? 'faded' : undefined}
                       style={dayColors(labelled?.length ? labelled : celebrating)}
@@ -120,7 +120,7 @@ function People({ people, year, name, withDates }: { people: Person[]; year: num
               </span>
             </span>
             <span className="muted">
-              {withDates && `${person.birth_day} ${MONTHS[person.birth_month - 1].slice(0, 3)}`}
+              {withDates && dayMonth(person.birth_day, person.birth_month, 'short')}
               {withDates && person.birth_year !== null && person.birth_year < year && ', '}
               {person.birth_year !== null && person.birth_year < year && `turns ${year - person.birth_year}`}
             </span>
@@ -186,9 +186,7 @@ export function Calendar() {
     const onDay = birthdaysByDay(people, year, m).get(day) ?? []
     list = (
       <section>
-        <h2>
-          {day} {MONTHS[m]}
-        </h2>
+        <h2>{dayMonth(day, m + 1)}</h2>
         <People people={onDay} year={year} name="Birthdays on this day" />
       </section>
     )

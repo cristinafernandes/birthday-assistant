@@ -1,0 +1,29 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please use made-up names in examples and screenshots. Security problems go through SECURITY.md, not here.
+  - type: textarea
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Calendar
+        2. Tap ...
+  - type: input
+    attributes:
+      label: Device and browser
+      placeholder: Android 16, Chrome 143
+  - type: dropdown
+    attributes:
+      label: How you run it
+      options:
+        - Docker (docker compose up -d)
+        - Development (uv run uvicorn and npm run dev)

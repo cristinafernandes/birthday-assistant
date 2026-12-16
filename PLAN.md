@@ -42,8 +42,8 @@ package.json    root scripts: test, test:e2e
 
 ## Decisions made
 
-- **Web app only:** works on Android and iPhone at no cost. Personal use, no commercialization.
-- **Runs on the laptop:** the app and reminders work only while it is on and awake. Late reminders are sent when it wakes.
+- **Web app only:** works on Android and iPhone at no cost.
+- **Runs on the owner's computer:** the app and reminders work only while it is on and awake. Late reminders are sent when it wakes.
 - **Access:** Tailscale plus a single passcode, sent with every API request.
 - **No WhatsApp in the MVP:** replaced by a home-screen button that opens the app in listening mode.
 - **Voice input:** the app records audio with the browser's MediaRecorder and uploads it; the backend transcribes it locally with faster-whisper and passes the text to the agent.
@@ -55,7 +55,7 @@ package.json    root scripts: test, test:e2e
 - [x] `.env.example` lists every required variable (no values); `.env` is never committed
 - [x] `docker-compose.yml` with a `db` service; `docker compose up -d db` starts Postgres with a health check
 - [x] uv project with FastAPI, SQLAlchemy, psycopg, Alembic, openai, pytest, httpx
-- [x] `GET /api/health` returns 200; `uv run uvicorn app.main:app --reload --port 8010` starts the API (port 8000 is used by another project)
+- [x] `GET /api/health` returns 200; `uv run uvicorn app.main:app --reload --port 8010` starts the API
 - [x] pytest uses a separate `birthdays_test` database, rebuilt per test session; `uv run pytest` passes
 - [x] React + Vite app in `frontend/`; `npm run dev` serves a placeholder page and proxies `/api` to the backend
 - [x] Root `package.json` with `npm test` (frontend Vitest) and `npm run test:e2e` (Playwright); one smoke test of each passes
@@ -127,7 +127,7 @@ Default labels: Family, Close friends, Friends, Work colleagues, School and univ
 
 ## Phase 6 - Reminders and web push
 
-- [x] Scheduled job (APScheduler, inside the API process) runs daily at 09:00 (configurable), when the app starts, and after a person is added or changed; it catches up if the laptop was asleep (until the birthday itself)
+- [x] Scheduled job (APScheduler, inside the API process) runs daily at 09:00 (configurable), when the app starts, and after a person is added or changed; it catches up if the computer was asleep (until the birthday itself)
 - [x] `last_reminded_on` ensures each reminder is sent once per birthday
 - [x] `GET /reminders/today` returns due reminders; the home screen shows them as a banner
 - [x] VAPID keys read from `.env`; generation command documented in README
@@ -186,22 +186,22 @@ Goal: anyone can run their own copy. Work happens on the `open-source` branch of
 Decisions made:
 - **Licence:** MIT, copyright Cristina Fernandes.
 - **Publishing:** a new public repo. The private repo keeps its history as it is. Its earlier commits contain a personal email, so they must never be pushed to the public repo uncleaned.
-- **Clean history:** before the first public push, rewrite a fresh clone with `git filter-repo` so every commit's author and committer is `Cristina Fernandes <74624634+cristinafernandes@users.noreply.github.com>`. Name kept, email replaced. This repo's local git config already uses that address, so new commits are clean.
+- **Clean history:** before the first public push, rewrite a fresh clone with `git filter-repo` so every commit's author and committer is `Cristina Fernandes <74624634+cristinafernandes@users.noreply.github.com>`. Name kept, email replaced. This repo's local git config already uses that address, so new commits are clean. The same rewrite replaces the old long test name `Tia Maria da Conceição Vasconcelos de Albuquerque` with `Tia Maria da Conceição Vasconcelos de Albuquerque` in every commit (`--replace-text`).
 - **Scope:** all items below.
 - **Language:** English only for now; no translation work in this phase.
 - **Docker is the recommended everyday way to run it:** set up once with `docker compose up -d`; the app and database then restart by themselves whenever Docker starts (Docker Desktop set to open at log-in), so there is nothing to run day to day. Updating is `git pull` then `docker compose up -d --build`. Developers keep `npm run dev` and `uv run …` for working on the code and running tests.
 
 Checklist:
-- [ ] `LICENSE` (MIT)
-- [ ] `CLAUDE.md` rewritten for contributors: no "me" or "ask me", same testing rules and commands
-- [ ] Passcode guessing limited: repeated wrong passcodes from one address are refused for a while (429), with tests. Needed because a copy might be put on the public internet
-- [ ] Privacy: what leaves the computer (messages to OpenRouter, notifications through the browser maker's push service, Tailscale device details, the HTTPS certificate name) and what never does (audio, the database)
-- [ ] `SECURITY.md`: how to report a problem (GitHub private vulnerability reporting) and safe ways to run it (private network or HTTPS, strong passcode, never `tailscale funnel` without it)
-- [ ] README for newcomers: what it is, screenshots with made-up data, features, quick start, development setup, phone access, privacy summary
-- [ ] Docker for everyday use: Dockerfile for the app (frontend built in, speech model cached in a volume, notification keys and passcode from `.env`), a compose service next to Postgres with `restart: unless-stopped`, migrations on start, health check; README leads with this (install Docker Desktop, set it to open at log-in, create `.env`, `docker compose up -d`, how to update); tested by building and running it
-- [ ] Date formats follow the browser's locale instead of always British ("12 May"), so English speakers elsewhere see familiar dates; the interface stays in English
-- [ ] CI on GitHub Actions for every push and pull request: pytest with a Postgres service, Vitest, Playwright (cached browsers and speech model)
-- [ ] `CONTRIBUTING.md`, issue templates (bug, feature) and a pull request template
-- [ ] Review tracked files for anything personal: `PLAN.md` decisions, test data and docs. The test VAPID keys in `playwright.config.ts` are throwaway and may stay, with a comment
+- [x] `LICENSE` (MIT)
+- [x] `CLAUDE.md` rewritten for contributors: no "me" or "ask me", same testing rules and commands
+- [x] Passcode guessing limited: repeated wrong passcodes from one address are refused for a while (429), with tests. Needed because a copy might be put on the public internet
+- [x] Privacy: what leaves the computer (messages to OpenRouter, notifications through the browser maker's push service, Tailscale device details, the HTTPS certificate name) and what never does (audio, the database), in `PRIVACY.md`
+- [x] `SECURITY.md`: how to report a problem (GitHub private vulnerability reporting) and safe ways to run it (private network or HTTPS, strong passcode, never `tailscale funnel` without it)
+- [x] README for newcomers: what it is, screenshots with made-up data, features, quick start, development setup, phone access, privacy summary
+- [x] Docker for everyday use: Dockerfile for the app (frontend built in, speech model cached in a volume, notification keys and passcode from `.env`), a compose service next to Postgres with `restart: unless-stopped`, migrations on start, health check; README leads with this (install Docker Desktop, set it to open at log-in, create `.env`, `docker compose up -d`, how to update); tested by building and running it
+- [x] Date formats follow the browser's locale instead of always British ("12 May"), so English speakers elsewhere see familiar dates; the interface stays in English
+- [ ] CI on GitHub Actions for every push and pull request: pytest with a Postgres service, Vitest, Playwright (cached browsers and speech model). Written in `.github/workflows/ci.yml`; first run once the public repo exists
+- [x] `CONTRIBUTING.md`, issue templates (bug, feature) and a pull request template
+- [x] Review tracked files for anything personal: `PLAN.md` decisions, test data and docs. The test VAPID keys in `playwright.config.ts` are throwaway and may stay, with a comment
 - [ ] Publish: clean a fresh clone, create the empty public repo (owner, in the browser), push the cleaned branches (owner), enable private vulnerability reporting, add a description and topics
 - [ ] All suites pass, locally and in CI

@@ -25,7 +25,8 @@ export default defineConfig({
       ],
     },
   },
-  projects: [{ name: 'phone', use: { ...devices['Pixel 7'] } }],
+  // Dates follow the browser's language; tests read British English unless they say otherwise.
+  projects: [{ name: 'phone', use: { ...devices['Pixel 7'], locale: 'en-GB' } }],
   webServer: [
     {
       command: 'uv run python e2e/helpers/fake_services.py 8012',
@@ -40,7 +41,7 @@ export default defineConfig({
         OPENROUTER_API_KEY: 'e2e-key',
         OPENROUTER_BASE_URL: `${FAKE_SERVICES}/api/v1`,
         WHISPER_MODEL: 'base',
-        // Keys for these tests only
+        // Throwaway keys made for these tests only; they protect nothing.
         VAPID_PRIVATE_KEY: 'YW0cOrbi9N-b-rJWiYtla7ehf-nLrkCoY_lRgckw6EU',
         VAPID_PUBLIC_KEY: 'BJov-zbdri7mZ5WBF1PNO_O5ruNxBeUa2EqaUmKh6_nnGHiEkJf0E8ZqrKvE1qHS2raCzjCR6JV0UxV2ikh0T7k',
       },

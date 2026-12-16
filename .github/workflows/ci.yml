@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # The speech-to-text model the tests use, and Playwright's browser: both large, so kept between runs.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-base
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('package-lock.json') }}
+
+      - name: Start Postgres
+        run: |
+          cp .env.example .env  # docker-compose.yml expects it; the tests set their own values
+          docker compose up -d --wait db
+      - name: Install
+        run: |
+          uv sync --locked
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Backend tests
+        run: uv run pytest
+      - name: Frontend tests
+        run: npm test
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

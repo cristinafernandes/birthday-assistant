@@ -9,8 +9,10 @@ export function Passcode({ onSuccess }: { onSuccess: () => void }) {
     event.preventDefault()
     setError('')
     try {
-      if (await logIn(passcode)) onSuccess()
-      else setError('That passcode is not right. Try again.')
+      const result = await logIn(passcode)
+      if (result === 'ok') onSuccess()
+      else if (result === 'wrong') setError('That passcode is not right. Try again.')
+      else setError('Too many wrong tries. Wait 15 minutes, then try again.')
     } catch {
       setError('Could not reach the app. Check your connection, then try again.')
     }

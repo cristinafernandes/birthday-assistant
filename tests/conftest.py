@@ -15,6 +15,7 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
+from app.auth import wrong_tries
 from app.birthdays import get_today
 from app.db import engine
 from app.main import app
@@ -40,6 +41,11 @@ def only_defaults(database):
         )
         connection.execute(text("INSERT INTO label (name, color) VALUES (:name, :color)"), labels)
         connection.execute(text("INSERT INTO color (hex) VALUES (:hex)"), colors)
+
+
+@pytest.fixture(autouse=True)
+def no_wrong_passcodes_yet():
+    wrong_tries.clear()
 
 
 @pytest.fixture

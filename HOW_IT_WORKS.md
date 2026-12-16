@@ -1,11 +1,12 @@
 # How it works
 
-The MVP from `PLAN.md` is complete. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. It can be installed on a phone's home screen, with a Talk shortcut that opens straight into listening.
+Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. It can be installed on a phone's home screen, with a Talk shortcut that opens straight into listening.
 
 ## Parts
 
+- **Running it:** `docker compose up -d` starts two services, `db` and `app`, both with `restart: unless-stopped`, so they come back whenever Docker starts. The `app` image (`Dockerfile`) builds the frontend, installs the backend with uv, runs as a non-root user, applies migrations on start, and has a health check on `/api/health`. It reads `.env` for the passcode and keys, reaches the database as `db`, is published on 127.0.0.1:8010 only, and keeps the speech-to-text model in the `models` volume. For development, `db` runs alone and the backend and Vite run outside Docker.
 - **Database:** Postgres 17 in Docker, reachable only from this machine. It holds three databases: `birthdays` (real data), `birthdays_test` (pytest) and `birthdays_e2e` (Playwright). `docker/init.sql` creates the last two when the volume is first created.
-- **Backend:** FastAPI in `app/`, on port 8010. All routes are under `/api`. `GET /api/health` checks that the API can reach the database.
+- **Backend:** FastAPI in `app/`, on port 8010 (in Docker or with `uv run uvicorn`). All routes are under `/api`. `GET /api/health` checks that the API can reach the database.
 - **Migrations:** Alembic, using the same database address as the app.
 - **Frontend:** React + Vite in `frontend/`, on port 5173. In development, Vite forwards `/api` requests to the backend. Once built (`npm run build`), the backend also serves it (`app/frontend.py`): files as they are, and the app for every other address that is not under `/api`, so one address serves everything.
 - **Phone access:** Tailscale (`tailscale serve`) gives the computer a private HTTPS address that only devices signed in to the same Tailscale account can open. The passcode still applies.
@@ -13,6 +14,8 @@ The MVP from `PLAN.md` is complete. Birthdays can be added, edited, deleted, sea
 ## Passcode
 
 Every route except `/api/health` needs the header `Authorization: Bearer <APP_PASSCODE>`, otherwise it returns 401. The app asks for the passcode once per device and keeps it in the browser's local storage. If the backend later rejects it, the app asks again.
+
+After 10 wrong passcodes from one address within 15 minutes, that address gets 429 with `Retry-After` on every private route, whatever passcode it sends, until the oldest of those tries is 15 minutes old (`app/auth.py`, kept in memory). The passcode screen then asks to wait 15 minutes. The address is the connection's: in Docker, every device appears as the Docker network's gateway, so the limit is shared.
 
 ## Birthdays API
 
@@ -38,7 +41,7 @@ Every person has one label. Each label has a name and a colour, stored as `#rrgg
 - **Settings** (`/settings`, linked from People and Assistant): how long assistant messages are kept.
 - **Labels** (`/labels`, linked from Calendar and People): create, rename, recolour and remove labels. Renaming or removing one that people have first warns how many are affected; otherwise it happens straight away.
 
-Light and dark follow the device setting.
+Light and dark follow the device setting. The interface is in English. Dates follow the browser's language when it is a kind of English ("May 12" in the US, "12 May" in the UK), and British English otherwise (`frontend/src/dates.ts`). Weeks start on Monday, and notification text is written on the server in British English.
 
 ## Assistant
 
@@ -87,4 +90,5 @@ Things the user changes in the app live in the `setting` table (`app/app_setting
 - **Vitest:** component tests next to the code in `frontend/src/`.
 - **Reminders:** pytest replaces the push services with one that decrypts what it receives (`tests/test_reminders.py`). Playwright replaces the browser's subscribe step with one pointing at `e2e/helpers/fake_services.py`, which counts what arrives.
 - **Assistant:** pytest replaces OpenRouter with scripted answers through the `openai` client's HTTP layer (`tests/test_chat.py`); Playwright uses `e2e/helpers/fake_services.py`, which understands a few fixed phrases. Neither calls the real service. `uv run pytest -m live` runs one test against the real OpenRouter with made-up data, only when asked. Voice tests run the real speech-to-text on `tests/fixtures/add-ana.wav`, which Playwright also plays as the browser's microphone.
-- **Playwright:** builds the frontend and serves it on 5174 with its own backend on 8011, so it does not disturb running dev servers. `e2e/helpers/seed.ts` sets up data through the API. Uses a phone-sized screen.
+- **CI:** `.github/workflows/ci.yml` runs all three suites on every push and pull request, with Postgres from `docker compose`, and caches the speech model and Playwright's browser.
+- **Playwright:** builds the frontend and serves it on 5174 with its own backend on 8011, so it does not disturb running dev servers. `e2e/helpers/seed.ts` sets up data through the API. Uses a phone-sized screen with British English dates; `e2e/dates.spec.ts` checks American English.

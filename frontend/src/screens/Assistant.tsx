@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { api, ApiError, type ChatHistory, type ChatMessage } from '../api'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { Icon } from '../Icon'
+import { LOCALE } from '../dates'
 import { LoadFailed } from '../LoadFailed'
 import { useLoad } from '../useLoad'
 import { useRecorder } from '../useRecorder'
@@ -19,7 +20,7 @@ function dayName(time: string) {
   const today = new Date()
   if (day === today.toDateString()) return 'Today'
   if (day === new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1).toDateString()) return 'Yesterday'
-  return new Date(time).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+  return new Date(time).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })
 }
 
 /** The history, with a divider for each new day and where the current conversation starts. */

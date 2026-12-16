@@ -6,3 +6,6 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
 })
+
+// Dates follow the browser's language (src/dates.ts); tests read British English unless they say otherwise.
+Object.defineProperty(navigator, 'language', { value: 'en-GB', configurable: true })

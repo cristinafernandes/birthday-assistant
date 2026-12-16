@@ -66,13 +66,14 @@ function send(method: string, path: string, passcode: string, body?: unknown) {
   return fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
 }
 
-/** Saves the passcode on this device if the backend accepts it. */
-export async function logIn(passcode: string): Promise<boolean> {
+/** Saves the passcode on this device if the backend accepts it. "wait" after too many wrong ones. */
+export async function logIn(passcode: string): Promise<'ok' | 'wrong' | 'wait'> {
   const response = await send('GET', '/people', passcode)
-  if (response.status === 401) return false
+  if (response.status === 401) return 'wrong'
+  if (response.status === 429) return 'wait'
   if (!response.ok) throw new Error(`Login failed: ${response.status}`)
   localStorage.setItem(PASSCODE_KEY, passcode)
-  return true
+  return 'ok'
 }
 
 export class ApiError extends Error {
