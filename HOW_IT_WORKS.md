@@ -1,6 +1,6 @@
 # How it works
 
-Current state: phases 1-9 of `PLAN.md`. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. It can be installed on a phone's home screen, with a Talk shortcut that opens straight into listening.
+The MVP from `PLAN.md` is complete. Birthdays can be added, edited, deleted, searched, labelled and browsed, as a list or on a calendar, by hand or by typing or speaking to the assistant. Reminders show in the app and arrive as notifications on devices that turned them on. It can be installed on a phone's home screen, with a Talk shortcut that opens straight into listening.
 
 ## Parts
 
@@ -8,7 +8,7 @@ Current state: phases 1-9 of `PLAN.md`. Birthdays can be added, edited, deleted,
 - **Backend:** FastAPI in `app/`, on port 8010. All routes are under `/api`. `GET /api/health` checks that the API can reach the database.
 - **Migrations:** Alembic, using the same database address as the app.
 - **Frontend:** React + Vite in `frontend/`, on port 5173. In development, Vite forwards `/api` requests to the backend. Once built (`npm run build`), the backend also serves it (`app/frontend.py`): files as they are, and the app for every other address that is not under `/api`, so one address serves everything.
-- **Phone access:** Tailscale (`tailscale serve`) gives the laptop a private HTTPS address that only devices signed in to the same Tailscale account can open. The passcode still applies.
+- **Phone access:** Tailscale (`tailscale serve`) gives the computer a private HTTPS address that only devices signed in to the same Tailscale account can open. The passcode still applies.
 
 ## Passcode
 
@@ -48,9 +48,9 @@ Light and dark follow the device setting.
 
 `app/agent.py` sends the conversation to a language model through OpenRouter (model in `OPENROUTER_MODEL`, default `anthropic/claude-haiku-5.5`), with five tools: `find_people`, `list_upcoming`, `add_person`, `update_person` and `delete_person`. The model chooses which to call; the backend runs them against the database with the same validation as the API, and sends back the result or the error so the model can explain or retry. This repeats until the model answers in words, at most 8 times. The instructions tell it to ask when unsure and to confirm before deleting.
 
-Every request asks OpenRouter to use only providers that do not keep or train on the data (`provider.data_collection: "deny"`). What leaves the laptop: the typed or transcribed messages, today's date, the label names, and the details of the people the model looks up.
+Every request asks OpenRouter to use only providers that do not keep or train on the data (`provider.data_collection: "deny"`). What leaves the computer: the typed or transcribed messages, today's date, the label names, and the details of the people the model looks up.
 
-`POST /api/chat/voice` takes a recording (`audio`) and answers it like a typed message. `app/transcribe.py` turns it into text on this machine with faster-whisper (model in `WHISPER_MODEL`, default `small`, downloaded once on first use); the audio never leaves the laptop. Silence gets "I didn't catch that" without calling the model or keeping anything.
+`POST /api/chat/voice` takes a recording (`audio`) and answers it like a typed message. `app/transcribe.py` turns it into text on this machine with faster-whisper (model in `WHISPER_MODEL`, default `small`, downloaded once on first use); the audio never leaves the computer. Silence gets "I didn't catch that" without calling the model or keeping anything.
 
 Without `OPENROUTER_API_KEY` the assistant answers 503 and the rest of the app works as usual.
 
@@ -59,19 +59,19 @@ Without `OPENROUTER_API_KEY` the assistant answers 503 and the rest of the app w
 A person's reminder applies from `reminder_days_before` days before their next birthday until the birthday itself (`app/reminders.py`). `GET /api/reminders/today` lists everyone whose reminder applies today, for the banner on Upcoming. The banner's × hides it on that device until the next day, or until a new reminder appears (`frontend/src/ReminderBanner.tsx`, in local storage).
 
 `reminders.check` sends each due reminder once per birthday, recording the day in `person.last_reminded_on`. It runs:
-- every day at the time set in Settings (default 09:00), with APScheduler inside the API process. Changing it moves the job at once. If the laptop is asleep then, it runs once when it wakes;
+- every day at the time set in Settings (default 09:00), with APScheduler inside the API process. Changing it moves the job at once. If the computer is asleep then, it runs once when it wakes;
 - once when the API starts, to catch up on anything missed while it was off;
 - after a person is saved or changed, in the app or by the assistant, so a reminder that is already due goes out straight away.
 
-A reminder that cannot be delivered to any device is tried again at the next check, until the birthday has passed. Reminders only go out while the laptop is on.
+A reminder that cannot be delivered to any device is tried again at the next check, until the birthday has passed. Reminders only go out while the computer is on.
 
 ## Notifications
 
-Web push (`app/push.py`): each device that taps the bell button (**Notify me**) at the top of Upcoming is saved in `push_subscription`, and every reminder goes to all of them. A device the push service reports as gone is removed. Turning notifications on also runs the check, so reminders that were waiting for a device go out straight away. The service worker (`frontend/public/sw.js`) shows the notification and opens the app when it is tapped.
+Web push (`app/push.py`): each device that taps the bell button (**Off** / **On**) at the top of Upcoming is saved in `push_subscription`, and every reminder goes to all of them. A device the push service reports as gone is removed. Turning notifications on also runs the check, so reminders that were waiting for a device go out straight away. The service worker (`frontend/public/sw.js`) shows the notification and opens the app when it is tapped.
 
 Notifications need VAPID keys in `.env` (`uv run python -m app.vapid >> .env`). They pass through the browser maker's push service (Google for Chrome) encrypted: it sees that a notification was sent, not its text. The contact the app gives push services is a placeholder, not the user's.
 
-A phone only allows notifications on an HTTPS address, so on the phone they need the Tailscale address.
+A phone only allows notifications on an HTTPS address, so on the phone they need the Tailscale address. Checked by hand on an Android phone with Chrome over Tailscale (December 2026): the app installs to the home screen, the Talk shortcut listens, the assistant answers, and reminders arrive as notifications.
 
 ## Settings
 
@@ -83,7 +83,7 @@ Things the user changes in the app live in the `setting` table (`app/app_setting
 
 ## Tests
 
-- **pytest:** wipes and migrates `birthdays_test` at the start of each run, and empties its tables before each test.
+- **pytest:** checks that the models match the migrations, wipes and migrates `birthdays_test` at the start of each run, and empties its tables before each test.
 - **Vitest:** component tests next to the code in `frontend/src/`.
 - **Reminders:** pytest replaces the push services with one that decrypts what it receives (`tests/test_reminders.py`). Playwright replaces the browser's subscribe step with one pointing at `e2e/helpers/fake_services.py`, which counts what arrives.
 - **Assistant:** pytest replaces OpenRouter with scripted answers through the `openai` client's HTTP layer (`tests/test_chat.py`); Playwright uses `e2e/helpers/fake_services.py`, which understands a few fixed phrases. Neither calls the real service. `uv run pytest -m live` runs one test against the real OpenRouter with made-up data, only when asked. Voice tests run the real speech-to-text on `tests/fixtures/add-ana.wav`, which Playwright also plays as the browser's microphone.

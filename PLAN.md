@@ -160,8 +160,8 @@ The conversation is kept in the database, so it survives closing the tab and is 
 - [x] Manifest lets the app be installed to the home screen, with a "Talk to assistant" icon or shortcut opening `/listen`
 - [x] Playwright with a fake microphone: open `/listen`, record, see the reply; permission denied
 - [x] FastAPI serves the built frontend; Tailscale setup steps in README
-- [ ] Manual check on a real phone over Tailscale: one-tap listening and a received push notification, documented in HOW_IT_WORKS.md
-- [ ] All suites pass
+- [x] Manual check on a real phone over Tailscale: one-tap listening and a received push notification, documented in HOW_IT_WORKS.md
+- [x] All suites pass
 
 ## Phase 9 - Calendar: clearing, label highlights and year view
 
@@ -174,7 +174,7 @@ The conversation is kept in the database, so it survives closing the tab and is 
 
 ## Phase 10 - Integration and hand-off
 
-- [ ] Full Playwright run across all flows against a fresh database; defects fixed with a failing test first
-- [ ] `uv run pytest`, `npm test`, `npm run test:e2e` all pass
-- [ ] README and HOW_IT_WORKS.md describe the current system
-- [ ] Database, API and frontend running locally and ready to use
+- [x] Full Playwright run across all flows against a fresh database; defects fixed with a failing test first
+- [x] `uv run pytest`, `npm test`, `npm run test:e2e` all pass
+- [x] README and HOW_IT_WORKS.md describe the current system
+- [x] Database, API and frontend running locally and ready to use

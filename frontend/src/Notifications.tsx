@@ -91,7 +91,7 @@ export function Notifications() {
         onClick={unavailable ? explain : state === 'on' ? turnOff : turnOn}
       >
         <Icon d={state === 'on' ? BELL : unavailable ? BELL_OFF : BELL} />
-        {state === 'on' ? 'On' : state === 'off' ? 'Notify me' : 'Off'}
+        {state === 'on' ? 'On' : 'Off'}
       </button>
       {error && (
         <p className="title-note" role="alert">

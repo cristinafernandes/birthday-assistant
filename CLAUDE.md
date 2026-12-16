@@ -54,6 +54,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 1. `docker compose up -d db` - start Postgres
 2. `uv run uvicorn app.main:app --reload --port 8010` - start the backend API
 3. `npm run dev` - start the frontend dev server, then open http://localhost:5173
+4. For the phone: `npm run build` (the backend then serves `frontend/dist`) and `tailscale serve --bg 8010` (once; it persists)
 
 Keep this section updated with the exact commands once they exist.
 

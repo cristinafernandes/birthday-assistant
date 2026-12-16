@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import DateTime, ForeignKey, func
+from sqlalchemy import DateTime, ForeignKey, Index, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -8,6 +8,7 @@ from app.db import Base
 
 class ChatMessage(Base):
     __tablename__ = "chat_message"
+    __table_args__ = (Index("chat_message_created_at", "created_at"),)  # history is read by date
 
     id: Mapped[int] = mapped_column(primary_key=True)
     role: Mapped[str]  # "user" or "assistant"

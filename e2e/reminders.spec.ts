@@ -98,9 +98,9 @@ test('notifications stay on after reloading, and can be turned off', async ({ pa
   await expect(on).toHaveText('On')
 
   await on.click()
-  await expect(off).toHaveText('Notify me')
+  await expect(off).toHaveText('Off')
   await page.reload()
-  await expect(off).toHaveText('Notify me')
+  await expect(off).toHaveText('Off')
 })
 
 test('the notifications button is at the top, next to the title', async ({ page }) => {
@@ -114,3 +114,20 @@ test('the notifications button is at the top, next to the title', async ({ page 
   expect(Math.abs(box!.y + box!.height / 2 - (title!.y + title!.height / 2))).toBeLessThan(12)
   expect(box!.x).toBeGreaterThan(title!.x + title!.width)
 })
+
+for (const state of ['off', 'on'])
+  test(`the title and its buttons stay on one line with notifications ${state}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await seed(page)
+    await page.goto('/')
+    if (state === 'on') {
+      await page.getByRole('button', { name: 'Turn on notifications' }).click()
+      await expect(page.getByRole('button', { name: 'Turn off notifications' })).toBeVisible()
+    }
+
+    const middle = async (box: { y: number; height: number } | null) => box!.y + box!.height / 2
+    const title = await middle(await page.getByRole('heading', { name: 'Upcoming' }).boundingBox())
+    for (const button of [page.getByRole('link', { name: 'Settings' }), page.getByRole('button', { name: /notifications/ })]) {
+      expect(Math.abs((await middle(await button.boundingBox())) - title)).toBeLessThan(12)
+    }
+  })
