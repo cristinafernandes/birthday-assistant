@@ -65,7 +65,7 @@ export function PersonForm({ person, labels, onSave }: Props) {
     try {
       await onSave(input)
     } catch {
-      setErrors({ save: 'Could not save. Check that the app is running on your laptop, then try again.' })
+      setErrors({ save: 'Could not save. Check your connection, then try again.' })
       setSaving(false)
     }
   }

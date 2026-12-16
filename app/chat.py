@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta
 from typing import Annotated
 
@@ -14,6 +15,8 @@ from app.db import DbSession
 from app.models import ChatMessage
 from app.people import AfterChange
 from app.transcribe import transcribe
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -51,7 +54,8 @@ class VoiceOut(ChatOut):
 
 def get_llm() -> openai.OpenAI:
     if not settings.openrouter_api_key:
-        raise HTTPException(503, "The assistant is not set up yet: add OPENROUTER_API_KEY to .env.")
+        log.warning("The assistant needs OPENROUTER_API_KEY in .env")
+        raise HTTPException(503, "The assistant is not set up yet.")
     return agent.llm_client()
 
 

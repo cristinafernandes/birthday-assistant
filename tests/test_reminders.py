@@ -298,7 +298,7 @@ def test_without_keys_notifications_say_they_are_not_set_up(client, monkeypatch)
     response = client.get("/api/push/key")
 
     assert response.status_code == 503
-    assert "VAPID" in response.json()["detail"]
+    assert response.json()["detail"] == "Notifications are not set up yet."
 
 
 def test_subscribing_twice_keeps_one_subscription(client, add_person, pushes):
@@ -348,24 +348,30 @@ def test_the_check_runs_every_day_at_nine_and_when_the_app_starts(monkeypatch):
     assert started == [scheduler]
 
 
-def test_the_time_comes_from_the_settings(monkeypatch):
+def test_the_time_comes_from_the_app_settings(client, monkeypatch):
     monkeypatch.setattr(reminders.BackgroundScheduler, "start", lambda self: None)
-    monkeypatch.setattr(settings, "reminder_time", "07:30")
+    client.patch("/api/settings", json={"reminder_time": "07:30"})
 
     daily, _ = reminders.start_scheduler().get_jobs()
 
     assert str(daily.trigger) == "cron[hour='7', minute='30']"
 
 
-@pytest.mark.parametrize("value", ["9", "25:00", "09:60", "nine"])
-def test_an_invalid_reminder_time_is_refused(monkeypatch, value):
-    from pydantic import ValidationError
+def test_changing_the_time_moves_the_running_job(client, monkeypatch):
+    monkeypatch.setattr(reminders.BackgroundScheduler, "start", lambda self: None)
+    scheduler = reminders.start_scheduler()
 
-    from app.config import Settings
+    client.patch("/api/settings", json={"reminder_time": "18:45"})
 
-    monkeypatch.setenv("REMINDER_TIME", value)
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None)
+    assert str(scheduler.get_job("daily").trigger) == "cron[hour='18', minute='45']"
+
+
+@pytest.mark.parametrize("value", ["9", "9:00", "25:00", "09:60", "nine", None])
+def test_an_invalid_reminder_time_is_refused(client, value):
+    response = client.patch("/api/settings", json={"reminder_time": value})
+
+    assert response.status_code == 422 if value is not None else response.status_code == 200
+    assert client.get("/api/settings").json()["reminder_time"] == "09:00"
 
 
 def test_the_app_starts_and_stops_the_scheduler(monkeypatch):

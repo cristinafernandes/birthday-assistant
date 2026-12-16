@@ -1,4 +1,4 @@
-"""Reminders: checked every morning, when the app starts, and after a birthday is added or changed.
+"""Reminders: checked every day at the set time, when the app starts, and after a birthday is added or changed.
 
 The morning job also tidies the chat history (see `daily`)."""
 
@@ -13,7 +13,6 @@ from sqlalchemy.orm import Session
 
 from app import push
 from app.birthdays import Today, next_birthday
-from app.config import settings
 from app.db import DbSession, engine
 from app.dates import long_date
 from app.models import Person
@@ -82,11 +81,33 @@ def daily() -> None:
     delete_old_messages()
 
 
+scheduler: BackgroundScheduler | None = None  # while the app runs
+
+
+def reminder_time() -> tuple[int, int]:
+    from app import app_settings  # here, as app_settings uses this module
+
+    with Session(engine) as session:
+        hour, minute = app_settings.get(session, "reminder_time").split(":")
+    return int(hour), int(minute)
+
+
 def start_scheduler() -> BackgroundScheduler:
-    hour, minute = (int(part) for part in settings.reminder_time.split(":"))
+    global scheduler
+    hour, minute = reminder_time()
     scheduler = BackgroundScheduler()
-    # If the laptop is asleep at that time, the job runs once when it wakes.
-    scheduler.add_job(daily, "cron", hour=hour, minute=minute, misfire_grace_time=None, coalesce=True)
+    # If the computer is asleep at that time, the job runs once when it wakes.
+    scheduler.add_job(
+        daily, "cron", id="daily", hour=hour, minute=minute, misfire_grace_time=None, coalesce=True
+    )
     scheduler.add_job(daily)  # once now, to catch up on anything missed while the app was off
     scheduler.start()
     return scheduler
+
+
+def reschedule(time: str) -> None:
+    """Moves the morning job to a new time, from the next day it comes round."""
+    if scheduler is None:
+        return
+    hour, minute = time.split(":")
+    scheduler.reschedule_job("daily", trigger="cron", hour=int(hour), minute=int(minute))

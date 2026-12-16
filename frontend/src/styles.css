@@ -30,6 +30,11 @@
   box-sizing: border-box;
 }
 
+/* Keyboard focus never lands behind the floating bar */
+html {
+  scroll-padding-bottom: 120px;
+}
+
 body,
 h1,
 h2,
@@ -1073,7 +1078,22 @@ button.bell.unsupported {
 
 .title-actions {
   display: flex;
+  align-items: center;
   gap: 6px;
+}
+
+.round.settings-link {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.settings-link .icon {
+  width: 20px;
+  height: 20px;
 }
 
 .footer-links {

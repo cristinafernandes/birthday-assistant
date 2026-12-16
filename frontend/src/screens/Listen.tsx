@@ -45,7 +45,7 @@ export function Listen() {
       setError(
         failure instanceof ApiError && failure.detail
           ? failure.detail
-          : 'Could not reach the assistant. Check that the app is running on your laptop.',
+          : 'Could not reach the assistant. Check your connection, then try again.',
       )
     }
     setState('ready')

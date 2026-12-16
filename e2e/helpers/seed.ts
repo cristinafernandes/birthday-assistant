@@ -32,7 +32,7 @@ export const PUSH_ENDPOINT = 'http://127.0.0.1:8012/push/e2e'
 export async function seed(page: Page, people: SeedPerson[] = []) {
   await page.request.delete('/api/push/subscriptions', { headers, data: { endpoint: PUSH_ENDPOINT } })
   await page.request.delete('/api/chat/history', { headers })
-  await page.request.patch('/api/settings', { headers, data: { chat_history_days: 30 } })
+  await page.request.patch('/api/settings', { headers, data: { chat_history_days: 30, reminder_time: '09:00' } })
   const existing = await page.request.get('/api/people', { headers })
   for (const { id } of await existing.json()) {
     await page.request.delete(`/api/people/${id}`, { headers })

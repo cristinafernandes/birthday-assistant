@@ -12,7 +12,10 @@ from app.models import Setting
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
-DEFAULTS = {"chat_history_days": "30"}
+DEFAULTS = {
+    "chat_history_days": "30",
+    "reminder_time": "09:00",  # 24-hour clock, the server's time zone
+}
 
 
 def get(session: Session, name: str) -> str | None:
@@ -31,16 +34,36 @@ def conversation_started_at(session: Session) -> datetime | None:
     return datetime.fromisoformat(value) if value else None
 
 
+Days = Annotated[int, Field(ge=1, le=365)]
+Time = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+
+
 class AppSettings(BaseModel):
-    chat_history_days: Annotated[int, Field(ge=1, le=365)]
+    chat_history_days: Days
+    reminder_time: Time
+
+
+class SettingsChanges(BaseModel):
+    chat_history_days: Days | None = None
+    reminder_time: Time | None = None
 
 
 @router.get("")
 def read_settings(session: DbSession) -> AppSettings:
-    return AppSettings(chat_history_days=int(get(session, "chat_history_days")))
+    return AppSettings(
+        chat_history_days=int(get(session, "chat_history_days")),
+        reminder_time=get(session, "reminder_time"),
+    )
 
 
 @router.patch("")
-def update_settings(changes: AppSettings, session: DbSession) -> AppSettings:
-    put(session, "chat_history_days", str(changes.chat_history_days))
+def update_settings(changes: SettingsChanges, session: DbSession) -> AppSettings:
+    """Changes only the settings sent."""
+    from app import reminders  # here, as reminders builds on this module
+
+    if changes.chat_history_days is not None:
+        put(session, "chat_history_days", str(changes.chat_history_days))
+    if changes.reminder_time is not None:
+        put(session, "reminder_time", changes.reminder_time)
+        reminders.reschedule(changes.reminder_time)
     return read_settings(session)

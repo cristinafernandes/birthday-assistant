@@ -12,15 +12,20 @@ export function Settings() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const days = Number(new FormData(event.currentTarget).get('days'))
+    const form = new FormData(event.currentTarget)
+    const days = Number(form.get('days'))
+    const time = String(form.get('time'))
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+      return setMessage({ text: 'Enter a time, such as 09:00.', error: true })
+    }
     if (!Number.isInteger(days) || days < 1 || days > 365) {
       return setMessage({ text: 'Enter a number of days from 1 to 365.', error: true })
     }
     try {
-      await api.updateSettings({ chat_history_days: days })
+      await api.updateSettings({ chat_history_days: days, reminder_time: time })
       setMessage({ text: 'Saved.', error: false })
     } catch {
-      setMessage({ text: 'Could not save. Check that the app is running on your laptop, then try again.', error: true })
+      setMessage({ text: 'Could not save. Check your connection, then try again.', error: true })
     }
   }
 
@@ -28,6 +33,13 @@ export function Settings() {
     <>
       <h1>Settings</h1>
       <form className="new-label" onSubmit={save} noValidate>
+        <h2>Reminders</h2>
+        <label>
+          Send reminders at
+          <input name="time" type="time" defaultValue={settings.reminder_time} />
+        </label>
+        <p className="muted">Notifications go out at this time each day.</p>
+
         <h2>Assistant</h2>
         <label>
           Keep messages for (days)
@@ -40,7 +52,7 @@ export function Settings() {
             defaultValue={settings.chat_history_days}
           />
         </label>
-        <p className="muted">Older messages are deleted every morning.</p>
+        <p className="muted">Older messages are deleted.</p>
         {message && <p role={message.error ? 'alert' : 'status'}>{message.text}</p>}
         <button className="primary">Save</button>
       </form>

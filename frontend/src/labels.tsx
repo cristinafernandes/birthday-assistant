@@ -96,7 +96,7 @@ export function ColorPicker({ legend, value, colors, taken, onChange, onColorsCh
       setError(
         failure instanceof ApiError && failure.status === 409
           ? failure.detail
-          : 'Could not save. Check that the app is running on your laptop, then try again.',
+          : 'Could not save. Check your connection, then try again.',
       )
       return false
     }

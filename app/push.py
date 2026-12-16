@@ -39,7 +39,8 @@ class Unsubscribe(BaseModel):
 
 def require_keys() -> None:
     if not (settings.vapid_private_key and settings.vapid_public_key):
-        raise HTTPException(503, "Notifications are not set up yet: add VAPID keys to .env (see README).")
+        log.warning("Notifications need VAPID keys in .env: uv run python -m app.vapid >> .env")
+        raise HTTPException(503, "Notifications are not set up yet.")
 
 
 @router.get("/key")

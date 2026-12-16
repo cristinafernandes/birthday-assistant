@@ -40,7 +40,7 @@ export function Notifications() {
       setError(
         failure instanceof ApiError && failure.detail
           ? failure.detail
-          : 'That did not work. Check that the app is running on your laptop, then try again.',
+          : 'That did not work. Check your connection, then try again.',
       )
     }
   }

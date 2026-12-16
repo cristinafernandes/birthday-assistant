@@ -12,7 +12,7 @@ const errorText = (failure: unknown) =>
  // 409 means the name or colour is taken, and the backend says which.
   failure instanceof ApiError && failure.status === 409
     ? failure.detail
-    : 'Could not save. Check that the app is running on your laptop, then try again.'
+    : 'Could not save. Check your connection, then try again.'
 
 interface LabelRowProps {
   label: LabelWithCount

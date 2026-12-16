@@ -23,13 +23,19 @@ export function EditPerson() {
       await api.remove(person.id)
       navigate('/')
     } catch {
-      setDeleteError('Could not delete. Check that the app is running on your laptop, then try again.')
+      setDeleteError('Could not delete. Check your connection, then try again.')
     }
   }
 
   return (
     <>
-      <h1>Edit birthday</h1>
+      <div className="title-bar">
+        <h1>Edit birthday</h1>
+        <button className="small danger" onClick={() => setConfirming(true)}>
+          Delete
+        </button>
+      </div>
+      {deleteError && <p role="alert">{deleteError}</p>}
       <PersonForm
         person={person}
         labels={labels}
@@ -38,10 +44,6 @@ export function EditPerson() {
           navigate('/')
         }}
       />
-      <button className="danger" onClick={() => setConfirming(true)}>
-        Delete
-      </button>
-      {deleteError && <p role="alert">{deleteError}</p>}
       {confirming && (
         <ConfirmDialog
           title={`Delete ${person.name}?`}

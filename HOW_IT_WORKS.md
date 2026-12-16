@@ -59,7 +59,7 @@ Without `OPENROUTER_API_KEY` the assistant answers 503 and the rest of the app w
 A person's reminder applies from `reminder_days_before` days before their next birthday until the birthday itself (`app/reminders.py`). `GET /api/reminders/today` lists everyone whose reminder applies today, for the banner on Upcoming. The banner's × hides it on that device until the next day, or until a new reminder appears (`frontend/src/ReminderBanner.tsx`, in local storage).
 
 `reminders.check` sends each due reminder once per birthday, recording the day in `person.last_reminded_on`. It runs:
-- every day at `REMINDER_TIME` (default 09:00), with APScheduler inside the API process. If the laptop is asleep then, it runs once when it wakes;
+- every day at the time set in Settings (default 09:00), with APScheduler inside the API process. Changing it moves the job at once. If the laptop is asleep then, it runs once when it wakes;
 - once when the API starts, to catch up on anything missed while it was off;
 - after a person is saved or changed, in the app or by the assistant, so a reminder that is already due goes out straight away.
 
@@ -75,7 +75,7 @@ A phone only allows notifications on an HTTPS address, so on the phone they need
 
 ## Settings
 
-Things the user changes in the app live in the `setting` table (`app/app_settings.py`, `GET` and `PATCH /api/settings`), unlike `.env`, which is for setup. For now: how many days chat messages are kept (1 to 365). The Settings screen is linked from People and from the Assistant screen.
+Things the user changes in the app live in the `setting` table (`app/app_settings.py`, `GET` and `PATCH /api/settings`), unlike `.env`, which is for setup. For now: how many days chat messages are kept (1 to 365) and the time reminders are sent. The Settings screen opens from the gear at the top of Upcoming, and from the Assistant screen.
 
 ## Configuration
 

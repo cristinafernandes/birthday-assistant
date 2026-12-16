@@ -12,7 +12,7 @@ export function Passcode({ onSuccess }: { onSuccess: () => void }) {
       if (await logIn(passcode)) onSuccess()
       else setError('That passcode is not right. Try again.')
     } catch {
-      setError('Could not reach the app. Check that it is running on your laptop.')
+      setError('Could not reach the app. Check your connection, then try again.')
     }
   }
 

@@ -30,6 +30,7 @@ export interface ChatHistory {
 
 export interface AppSettings {
   chat_history_days: number
+  reminder_time: string // "09:00"
 }
 
 export interface PersonInput {
@@ -122,7 +123,7 @@ export const api = {
   clearHistory: (): Promise<void> => call('DELETE', '/chat/history'),
 
   settings: (): Promise<AppSettings> => call('GET', '/settings'),
-  updateSettings: (settings: AppSettings): Promise<AppSettings> => call('PATCH', '/settings', settings),
+  updateSettings: (changes: Partial<AppSettings>): Promise<AppSettings> => call('PATCH', '/settings', changes),
 
   reminders: (): Promise<UpcomingPerson[]> => call('GET', '/reminders/today'),
   pushKey: (): Promise<{ public_key: string }> => call('GET', '/push/key'),

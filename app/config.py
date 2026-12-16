@@ -23,9 +23,6 @@ class Settings(BaseSettings):
     # The built app, served by the API when it exists (`npm run build`).
     frontend_dist: str = "frontend/dist"
 
-    # Reminders are checked every day at this time (24-hour clock, this machine's time zone).
-    reminder_time: str = Field(default="09:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
-
     # Web push. Generate with `uv run python -m app.vapid >> .env`.
     vapid_private_key: str = ""
     vapid_public_key: str = ""

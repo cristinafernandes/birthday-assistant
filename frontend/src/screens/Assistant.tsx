@@ -11,7 +11,7 @@ const MIC = 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0
 const STOP = 'M7 7h10v10H7z'
 const SEND = 'M12 19V5M6 11l6-6 6 6'
 
-const NOT_REACHED = 'Could not reach the assistant. Check that the app is running on your laptop.'
+const NOT_REACHED = 'Could not reach the assistant. Check your connection, then try again.'
 
 /** "Today", "Yesterday" or "Mon 14 Dec", for the dividers between days. */
 function dayName(time: string) {

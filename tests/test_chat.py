@@ -352,7 +352,7 @@ def test_without_a_key_the_assistant_says_it_is_not_set_up(client, monkeypatch):
     response = ask(client, "Hi")
 
     assert response.status_code == 503
-    assert "OPENROUTER_API_KEY" in response.json()["detail"]
+    assert response.json()["detail"] == "The assistant is not set up yet."
 
 
 def test_an_openrouter_failure_is_reported(client, llm):
