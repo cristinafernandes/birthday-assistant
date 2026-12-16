@@ -178,3 +178,30 @@ The conversation is kept in the database, so it survives closing the tab and is 
 - [x] `uv run pytest`, `npm test`, `npm run test:e2e` all pass
 - [x] README and HOW_IT_WORKS.md describe the current system
 - [x] Database, API and frontend running locally and ready to use
+
+## Phase 11 - Open source release
+
+Goal: anyone can run their own copy. Work happens on the `open-source` branch of the private repo; the public repo is created at the end from a cleaned copy of the history.
+
+Decisions made:
+- **Licence:** MIT, copyright Cristina Fernandes.
+- **Publishing:** a new public repo. The private repo keeps its history as it is. Its earlier commits contain a personal email, so they must never be pushed to the public repo uncleaned.
+- **Clean history:** before the first public push, rewrite a fresh clone with `git filter-repo` so every commit's author and committer is `Cristina Fernandes <74624634+cristinafernandes@users.noreply.github.com>`. Name kept, email replaced. This repo's local git config already uses that address, so new commits are clean.
+- **Scope:** all items below.
+- **Language:** English only for now; no translation work in this phase.
+- **Docker is the recommended everyday way to run it:** set up once with `docker compose up -d`; the app and database then restart by themselves whenever Docker starts (Docker Desktop set to open at log-in), so there is nothing to run day to day. Updating is `git pull` then `docker compose up -d --build`. Developers keep `npm run dev` and `uv run …` for working on the code and running tests.
+
+Checklist:
+- [ ] `LICENSE` (MIT)
+- [ ] `CLAUDE.md` rewritten for contributors: no "me" or "ask me", same testing rules and commands
+- [ ] Passcode guessing limited: repeated wrong passcodes from one address are refused for a while (429), with tests. Needed because a copy might be put on the public internet
+- [ ] Privacy: what leaves the computer (messages to OpenRouter, notifications through the browser maker's push service, Tailscale device details, the HTTPS certificate name) and what never does (audio, the database)
+- [ ] `SECURITY.md`: how to report a problem (GitHub private vulnerability reporting) and safe ways to run it (private network or HTTPS, strong passcode, never `tailscale funnel` without it)
+- [ ] README for newcomers: what it is, screenshots with made-up data, features, quick start, development setup, phone access, privacy summary
+- [ ] Docker for everyday use: Dockerfile for the app (frontend built in, speech model cached in a volume, notification keys and passcode from `.env`), a compose service next to Postgres with `restart: unless-stopped`, migrations on start, health check; README leads with this (install Docker Desktop, set it to open at log-in, create `.env`, `docker compose up -d`, how to update); tested by building and running it
+- [ ] Date formats follow the browser's locale instead of always British ("12 May"), so English speakers elsewhere see familiar dates; the interface stays in English
+- [ ] CI on GitHub Actions for every push and pull request: pytest with a Postgres service, Vitest, Playwright (cached browsers and speech model)
+- [ ] `CONTRIBUTING.md`, issue templates (bug, feature) and a pull request template
+- [ ] Review tracked files for anything personal: `PLAN.md` decisions, test data and docs. The test VAPID keys in `playwright.config.ts` are throwaway and may stay, with a comment
+- [ ] Publish: clean a fresh clone, create the empty public repo (owner, in the browser), push the cleaned branches (owner), enable private vulnerability reporting, add a description and topics
+- [ ] All suites pass, locally and in CI
