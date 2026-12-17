@@ -23,8 +23,8 @@ A small, self-hosted app for remembering birthdays. It shows who is coming up, o
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and, in its settings, turn on **Start Docker Desktop when you sign in**.
 2. Download the app and create its settings file:
    ```
-   git clone <this repository's address> birthdays-app
-   cd birthdays-app
+   git clone https://github.com/cristinafernandes/birthday-assistant.git
+   cd birthday-assistant
    cp .env.example .env
    ```
    Open `.env` and set `APP_PASSCODE` to a long passcode of your choice. For the assistant, add an [OpenRouter](https://openrouter.ai) key as `OPENROUTER_API_KEY`; without one, everything else still works.
