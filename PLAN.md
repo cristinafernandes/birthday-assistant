@@ -186,7 +186,7 @@ Goal: anyone can run their own copy. Work happens on the `open-source` branch of
 Decisions made:
 - **Licence:** MIT, copyright Cristina Fernandes.
 - **Publishing:** a new public repo. The private repo keeps its history as it is. Its earlier commits contain a personal email, so they must never be pushed to the public repo uncleaned.
-- **Clean history:** before the first public push, rewrite a fresh clone with `git filter-repo` so every commit's author and committer is `Cristina Fernandes <74624634+cristinafernandes@users.noreply.github.com>`. Name kept, email replaced. This repo's local git config already uses that address, so new commits are clean. The same rewrite replaces the old long test name `Tia Maria da Conceição Vasconcelos de Albuquerque` with `Tia Maria da Conceição Vasconcelos de Albuquerque` in every commit (`--replace-text`).
+- **Clean history:** before the first public push, rewrite a fresh clone with `git filter-repo` so every commit's author and committer is `Cristina Fernandes <74624634+cristinafernandes@users.noreply.github.com>`. Name kept, email replaced. This repo's local git config already uses that address, so new commits are clean. The same rewrite also replaces one old test name in every commit (`--replace-text`).
 - **Scope:** all items below.
 - **Language:** English only for now; no translation work in this phase.
 - **Docker is the recommended everyday way to run it:** set up once with `docker compose up -d`; the app and database then restart by themselves whenever Docker starts (Docker Desktop set to open at log-in), so there is nothing to run day to day. Updating is `git pull` then `docker compose up -d --build`. Developers keep `npm run dev` and `uv run …` for working on the code and running tests.
