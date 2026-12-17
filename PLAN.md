@@ -200,8 +200,8 @@ Checklist:
 - [x] README for newcomers: what it is, screenshots with made-up data, features, quick start, development setup, phone access, privacy summary
 - [x] Docker for everyday use: Dockerfile for the app (frontend built in, speech model cached in a volume, notification keys and passcode from `.env`), a compose service next to Postgres with `restart: unless-stopped`, migrations on start, health check; README leads with this (install Docker Desktop, set it to open at log-in, create `.env`, `docker compose up -d`, how to update); tested by building and running it
 - [x] Date formats follow the browser's locale instead of always British ("12 May"), so English speakers elsewhere see familiar dates; the interface stays in English
-- [ ] CI on GitHub Actions for every push and pull request: pytest with a Postgres service, Vitest, Playwright (cached browsers and speech model). Written in `.github/workflows/ci.yml`; first run once the public repo exists
+- [x] CI on GitHub Actions for every push and pull request: pytest with a Postgres service, Vitest, Playwright (cached browsers and speech model), in `.github/workflows/ci.yml`
 - [x] `CONTRIBUTING.md`, issue templates (bug, feature) and a pull request template
 - [x] Review tracked files for anything personal: `PLAN.md` decisions, test data and docs. The test VAPID keys in `playwright.config.ts` are throwaway and may stay, with a comment
-- [ ] Publish: clean a fresh clone, create the empty public repo (owner, in the browser), push the cleaned branches (owner), enable private vulnerability reporting, add a description and topics
-- [ ] All suites pass, locally and in CI
+- [x] Publish: clean a fresh clone, create the empty public repo (owner, in the browser), push the cleaned branches (owner), enable private vulnerability reporting, add a description and topics
+- [x] All suites pass, locally and in CI
