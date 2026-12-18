@@ -215,13 +215,13 @@ Decisions made:
 - **CSV columns:** `name, day, month, year, label, reminder, days_before, notes`. Day, month and year are separate columns: the year is often unknown, and a single date column is read differently by country and changed by spreadsheets. `reminder` is `yes` or `no`. Written as UTF-8 with a byte order mark so Excel shows accents; import accepts comma or semicolon separators (European Excel uses semicolons), with or without the mark.
 - **Download choice:** Settings has a Download section with JSON, CSV and ICS checkboxes, all ticked by default. One format downloads as its own file; several download as one `.zip`, because phone browsers block several downloads at once. Files are named `birthdays-YYYY-MM-DD`.
 - **Import:** Settings has Import from CSV. Choosing a file shows a preview first; nothing is saved until confirmed. Someone with the same name (ignoring case, accents and surrounding spaces) and the same day and month as a saved person is skipped as a duplicate. An unknown label puts the person in Other. Rows with errors are listed with their line number and reason, and skipped; the valid rows can still be imported.
-- **ICS:** one all-day event per person, repeating yearly, titled "Ana's birthday", from their birth year or from 2000 when it is unknown. Most calendar apps skip 29 February birthdays in non-leap years; this is noted in HOW_IT_WORKS.md.
+- **ICS:** one all-day event per person, repeating yearly, titled "Ana's birthday", from their birth year or from 2000 when it is unknown. Events are marked free (`TRANSP:TRANSPARENT`, plus `X-MICROSOFT-CDO-BUSYSTATUS:FREE` for Outlook), so birthdays never make the person look busy. Most calendar apps skip 29 February birthdays in non-leap years; this is noted in HOW_IT_WORKS.md.
 
 Checklist:
 - [ ] `GET /api/export?formats=json,csv,ics` returns one file, or a zip for several; unknown or no formats return 422
 - [ ] JSON export: labels (name, colour) and people (every field, with the label's name)
 - [ ] CSV export: the columns above, one row per person, sorted by name, with a byte order mark; an empty year and empty notes stay empty
-- [ ] ICS export with a popular library (`icalendar`): a valid calendar with one yearly event per person
+- [ ] ICS export with a popular library (`icalendar`): a valid calendar with one yearly, all-day event per person, marked free
 - [ ] `POST /api/people/import` takes a CSV file; with `dry_run=true` it returns what would be added, the duplicates and the errors without saving; without it, it saves the valid rows in one transaction and runs the reminder check afterwards
 - [ ] Import validation uses the same rules as adding a person (impossible dates, future dates, name length, days before 0 to 30); missing required columns reject the whole file with a clear message
 - [ ] Settings screen: Download section (three ticked checkboxes, a Download button that is disabled when none is ticked) and Import from CSV (file picker, preview listing what will be added, skipped and why, then Import and Cancel)
