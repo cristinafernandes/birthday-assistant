@@ -70,7 +70,7 @@ docker compose start app
 ## If something is not working
 
 - **The app does not open:** check that Docker Desktop is running, then `docker compose ps` shows `app` and `db` as healthy. `docker compose logs app` shows what went wrong.
-- **The phone cannot reach it:** the computer must be on and awake, and Tailscale signed in on both devices.
+- **The phone cannot reach it:** the computer must be on and awake, and Tailscale connected on both devices. Phones can drop the Tailscale connection after a restart or to save battery: open the Tailscale app and connect again. On Android, Settings > VPN > Tailscale > **Always-on VPN** keeps it connected, and setting the Tailscale app's battery use to Unrestricted stops it being switched off.
 - **"Too many wrong tries":** after 10 wrong passcodes in 15 minutes, the app refuses all devices for up to 15 minutes. Wait, or run `docker compose restart app`.
 
 ## Privacy
