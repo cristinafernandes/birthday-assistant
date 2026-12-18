@@ -8,3 +8,7 @@ dist/
 test-results/
 playwright-report/
 .DS_Store
+
+# Backups and exports hold real personal data
+birthdays-backup*.sql
+birthdays-*.zip

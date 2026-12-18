@@ -20,7 +20,7 @@ A small, self-hosted app for remembering birthdays. It shows who is coming up, o
 
 ## Quick start
 
-1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and, in its settings, turn on **Start Docker Desktop when you sign in**.
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/). In its settings, under General, turn on **Start Docker Desktop when you sign in to your computer**. Without it, the app stops working after the computer restarts, until you open Docker Desktop yourself.
 2. Download the app and create its settings file:
    ```
    git clone https://github.com/cristinafernandes/birthday-assistant.git
@@ -50,6 +50,28 @@ Phones only allow the microphone and notifications on HTTPS addresses. [Tailscal
 4. On the phone, open that address in the browser, enter the passcode and add the app to the home screen. Long-press its icon for the Talk shortcut. Tap the bell on Upcoming to get notifications.
 
 The computer must be on and awake for the app to work and for reminders to go out; reminders missed while it was off are sent when it wakes.
+
+## Back up and restore
+
+Your birthdays live in a Docker volume on your computer. To save a copy, run this in the app's folder:
+
+```
+docker compose exec -T db pg_dump -U birthdays --clean --if-exists birthdays > birthdays-backup.sql
+```
+
+Keep the file somewhere private: it holds everyone's names and birthdays. To restore it, replacing what the app holds now:
+
+```
+docker compose stop app
+docker compose exec -T db psql -q -U birthdays birthdays < birthdays-backup.sql
+docker compose start app
+```
+
+## If something is not working
+
+- **The app does not open:** check that Docker Desktop is running, then `docker compose ps` shows `app` and `db` as healthy. `docker compose logs app` shows what went wrong.
+- **The phone cannot reach it:** the computer must be on and awake, and Tailscale signed in on both devices.
+- **"Too many wrong tries":** after 10 wrong passcodes in 15 minutes, the app refuses all devices for up to 15 minutes. Wait, or run `docker compose restart app`.
 
 ## Privacy
 

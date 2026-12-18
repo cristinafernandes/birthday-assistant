@@ -181,12 +181,11 @@ The conversation is kept in the database, so it survives closing the tab and is 
 
 ## Phase 11 - Open source release
 
-Goal: anyone can run their own copy. Work happens on the `open-source` branch of the private repo; the public repo is created at the end from a cleaned copy of the history.
+Goal: anyone can run their own copy.
 
 Decisions made:
 - **Licence:** MIT, copyright Cristina Fernandes.
-- **Publishing:** a new public repo. The private repo keeps its history as it is. Its earlier commits contain a personal email, so they must never be pushed to the public repo uncleaned.
-- **Clean history:** before the first public push, rewrite a fresh clone with `git filter-repo` so every commit's author and committer is `Cristina Fernandes <74624634+cristinafernandes@users.noreply.github.com>`. Name kept, email replaced. This repo's local git config already uses that address, so new commits are clean. The same rewrite also replaces one old test name in every commit (`--replace-text`).
+- **Publishing:** a new public repo, with a clean history under the GitHub no-reply address.
 - **Scope:** all items below.
 - **Language:** English only for now; no translation work in this phase.
 - **Docker is the recommended everyday way to run it:** set up once with `docker compose up -d`; the app and database then restart by themselves whenever Docker starts (Docker Desktop set to open at log-in), so there is nothing to run day to day. Updating is `git pull` then `docker compose up -d --build`. Developers keep `npm run dev` and `uv run …` for working on the code and running tests.
@@ -203,5 +202,30 @@ Checklist:
 - [x] CI on GitHub Actions for every push and pull request: pytest with a Postgres service, Vitest, Playwright (cached browsers and speech model), in `.github/workflows/ci.yml`
 - [x] `CONTRIBUTING.md`, issue templates (bug, feature) and a pull request template
 - [x] Review tracked files for anything personal: `PLAN.md` decisions, test data and docs. The test VAPID keys in `playwright.config.ts` are throwaway and may stay, with a comment
-- [x] Publish: clean a fresh clone, create the empty public repo (owner, in the browser), push the cleaned branches (owner), enable private vulnerability reporting, add a description and topics
+- [x] Publish: create the public repo, push a clean history, enable private vulnerability reporting, add a description and topics
 - [x] All suites pass, locally and in CI
+
+## Phase 12 - Download and CSV import
+
+Goal: people can keep their own copy of their birthdays and bring in many at once. Nothing is sent anywhere: a download goes only to the device that asks for it.
+
+Decisions made:
+- **No email:** the app never sends a backup by email or to any other service. People can do what they like with the downloaded file.
+- **Formats:** JSON (complete: labels with their colours, and people), CSV (a simple list for spreadsheets) and ICS (yearly events for Google or Apple Calendar). Import is CSV only for now.
+- **CSV columns:** `name, day, month, year, label, reminder, days_before, notes`. Day, month and year are separate columns: the year is often unknown, and a single date column is read differently by country and changed by spreadsheets. `reminder` is `yes` or `no`. Written as UTF-8 with a byte order mark so Excel shows accents; import accepts comma or semicolon separators (European Excel uses semicolons), with or without the mark.
+- **Download choice:** Settings has a Download section with JSON, CSV and ICS checkboxes, all ticked by default. One format downloads as its own file; several download as one `.zip`, because phone browsers block several downloads at once. Files are named `birthdays-YYYY-MM-DD`.
+- **Import:** Settings has Import from CSV. Choosing a file shows a preview first; nothing is saved until confirmed. Someone with the same name (ignoring case, accents and surrounding spaces) and the same day and month as a saved person is skipped as a duplicate. An unknown label puts the person in Other. Rows with errors are listed with their line number and reason, and skipped; the valid rows can still be imported.
+- **ICS:** one all-day event per person, repeating yearly, titled "Ana's birthday", from their birth year or from 2000 when it is unknown. Most calendar apps skip 29 February birthdays in non-leap years; this is noted in HOW_IT_WORKS.md.
+
+Checklist:
+- [ ] `GET /api/export?formats=json,csv,ics` returns one file, or a zip for several; unknown or no formats return 422
+- [ ] JSON export: labels (name, colour) and people (every field, with the label's name)
+- [ ] CSV export: the columns above, one row per person, sorted by name, with a byte order mark; an empty year and empty notes stay empty
+- [ ] ICS export with a popular library (`icalendar`): a valid calendar with one yearly event per person
+- [ ] `POST /api/people/import` takes a CSV file; with `dry_run=true` it returns what would be added, the duplicates and the errors without saving; without it, it saves the valid rows in one transaction and runs the reminder check afterwards
+- [ ] Import validation uses the same rules as adding a person (impossible dates, future dates, name length, days before 0 to 30); missing required columns reject the whole file with a clear message
+- [ ] Settings screen: Download section (three ticked checkboxes, a Download button that is disabled when none is ticked) and Import from CSV (file picker, preview listing what will be added, skipped and why, then Import and Cancel)
+- [ ] Tests (pytest): each format's content, zip contents, a CSV export imports back to the same people, semicolon and comma files, byte order mark, duplicates, unknown labels, every error kind, dry run saves nothing, missing passcode refused
+- [ ] Tests (Playwright): download with the defaults gives a zip with three files; only CSV ticked gives a `.csv`; importing a file shows the preview, then adds the people, who appear on People; a file with a bad row shows its line and reason
+- [ ] README features, HOW_IT_WORKS.md and PRIVACY.md (downloads stay on the device) updated
+- [ ] All suites pass, locally and in CI
